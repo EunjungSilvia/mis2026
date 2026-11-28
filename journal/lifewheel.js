@@ -150,7 +150,7 @@ function mountWorkbook(el,opts){
       </div>
       <div id="lw-rAns"></div>
     </div>
-    <p class="hint" style="margin-top:16px">오늘 그린 휠은 수요일 워크숍 활동의 재료로 다시 씁니다. 고치고 싶은 곳이 있으면 언제든 수정할 수 있어요.</p>
+    <p class="hint" style="margin-top:16px">AX 라이프휠은 수요일 워크숍 활동의 재료로 다시 씁니다. 고치고 싶은 곳이 있으면 언제든 수정할 수 있어요.</p>
     <div class="actions" style="margin-top:8px"><button class="lwb main" id="lw-edit">다시 수정하기</button></div>
   </section>
   <div id="lw-form">
@@ -210,7 +210,7 @@ function mountWorkbook(el,opts){
   </section>
   <section class="card">
     <h2><span class="n">5</span>저장과 마무리</h2>
-    <p class="savenote">오늘 그린 휠은 수요일 워크숍 활동의 재료로 다시 씁니다. <b>저장해야 수요일 워크숍에서 이 휠을 다시 볼 수 있어요.</b> 저장한 내용은 언제든 수정할 수 있어요.</p>
+    <p class="savenote">AX 라이프휠은 수요일 워크숍 활동의 재료로 다시 씁니다. <b>저장해야 수요일 워크숍에서 이 휠을 다시 볼 수 있어요.</b> 저장한 내용은 언제든 수정할 수 있어요.</p>
     <div class="actions"><button class="lwb main" id="lw-save">저장하고 제출하기</button><span class="status" id="lw-status" role="status" aria-live="polite"></span></div>
     <p class="err" id="lw-e7"></p>
   </section></div></div>`;
