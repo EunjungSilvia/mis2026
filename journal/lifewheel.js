@@ -19,17 +19,27 @@ const CSS=`
 .lw .crumb{font-size:13px;color:var(--sub)}
 .lw h1.lw-title{font-size:clamp(26px,5vw,34px);line-height:1.15;margin:4px 0 16px;font-weight:700}
 .lw .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,28px);margin:0 0 16px}
-.lw .card h2{font-size:20px;margin:0 0 8px;font-weight:700;display:flex;gap:10px;align-items:baseline}
-.lw .card h2 .n{color:var(--ind);font-size:15px}
-.lw .q{font-weight:600;margin:14px 0 6px}
+.lw .card h2{font-size:21px;margin:0 0 12px;font-weight:800;display:flex;gap:10px;align-items:center}
+.lw .card h2 .n{background:var(--ind);color:#fff;font-size:14px;font-weight:800;border-radius:999px;padding:3px 11px;line-height:1.4;white-space:nowrap}
+.lw .card.intro{background:#f3f1fd;border-color:#d9d3f6}
+.lw .card.intro p{font-size:16.5px;line-height:1.75}
+.lw .card.intro b{color:#2f2780}
+.lw .guide{background:#fff8e6;border:1px solid #f1dfae;border-left:5px solid #e0a52a;border-radius:10px;padding:12px 16px;margin:10px 0 16px}
+.lw .guide .hint{color:#5a4410;font-size:15px;margin:4px 0;line-height:1.65}
+.lw .hint.tip{display:inline-block;background:#fff8e6;color:#5a4410;border-radius:8px;padding:4px 10px;font-size:14px}
+.lw .savenote{background:#f3f1fd;border-radius:10px;padding:10px 14px;margin:0 0 14px!important}
+.lw .q{font-weight:800;font-size:17px;margin:20px 0 8px;padding-left:12px;border-left:4px solid var(--ind);line-height:1.45}
+.lw .card h2+.q{margin-top:6px}
 .lw .hint{color:var(--sub);font-size:14px;margin:4px 0;line-height:1.6}
 .lw p{margin:6px 0}
 .lw .split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.lw{container-type:inline-size}
 @media(max-width:820px){.lw .split{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:760px){.lw .split{grid-template-columns:minmax(0,1fr)}.lw .wheelbox{position:static}.lw .fig{max-width:420px}}
 .lw .wheelbox{position:sticky;top:16px}
-.lw .lrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.lw .lrow{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
 .lw .lrow:first-child{border-top:0}
-.lw .an b{display:block;font-weight:700}.lw .an span{display:block;font-size:13px;color:var(--sub);line-height:1.45}.lw .an span.ex{opacity:.8}
+.lw .an b{display:block;font-weight:800;font-size:17px}.lw .an span{display:block;font-size:13px;color:var(--sub);line-height:1.45}.lw .an span.ex{opacity:.8}
 .lw .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .lw .ctl input[type=range]{flex:1 1 140px;accent-color:var(--ind);height:44px;margin:0}
 .lw .ctl input.unset{opacity:.35}
@@ -37,21 +47,27 @@ const CSS=`
 .lw .ctl output.empty{color:var(--sub);font-weight:400;font-size:14px}
 .lw .ctl output.na{color:var(--sub)}
 .lw .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:44px;cursor:pointer}
+.lw .picks .chk{font-size:15px;font-weight:600;background:#fff;border:1.5px solid #d6d2ea;border-radius:999px;padding:4px 14px 4px 10px;min-height:44px}
+.lw .picks .chk:has(input:checked){background:#f3f1fd;border-color:var(--ind);color:#2f2780}
 .lw .chk input{width:20px;height:20px;accent-color:var(--ind);margin:0}
 @media(max-width:520px){.lw .lrow{grid-template-columns:minmax(0,1fr)}}
-.lw .scale{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub);margin:2px 0 6px}
-.lw select,.lw textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+@container (max-width:480px){.lw .lrow{grid-template-columns:minmax(0,1fr)}}
+.lw .scale{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:#3b3570;background:#f3f1fd;border-radius:8px;padding:6px 10px;margin:2px 0 6px}
+.lw select,.lw textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #b9b4d6;border-radius:10px;padding:11px 13px;width:100%;box-shadow:0 1px 2px rgba(40,30,110,.06)}
+.lw textarea::placeholder{color:#8f8c9e}
+.lw select:hover,.lw textarea:hover{border-color:var(--ind)}
 .lw select{min-height:44px;max-width:22em}
 .lw textarea{min-height:76px;resize:vertical;line-height:1.55}
+.lw select:focus,.lw textarea:focus{border-color:var(--ind);box-shadow:0 0 0 3px rgba(75,63,168,.18)}
 .lw select:focus,.lw textarea:focus,.lw input:focus-visible,.lw button:focus-visible{outline:2px solid var(--ind);outline-offset:2px}
 .lw .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
 @media(max-width:600px){.lw .grid2{grid-template-columns:minmax(0,1fr)}}
-.lw .picks{display:flex;flex-wrap:wrap;gap:4px 18px}
-.lw .pickbox{background:var(--bg);border-radius:10px;padding:10px 14px;margin:0 0 4px}.lw .pickbox .big{font-size:20px;font-weight:700;color:var(--ind)}.lw .pickbox .big small{font-size:15px;color:var(--sub);font-weight:500;margin-left:6px}
+.lw .picks{display:flex;flex-wrap:wrap;gap:8px 10px;margin:6px 0 4px}
+.lw .pickbox{background:#f3f1fd;border:1px solid #d9d3f6;border-radius:10px;padding:10px 14px;margin:0 0 4px}.lw .pickbox .big{font-size:20px;font-weight:700;color:var(--ind)}.lw .pickbox .big small{font-size:15px;color:var(--sub);font-weight:500;margin-left:6px}
 .lw .fine{font-size:13px;color:var(--sub);margin:12px 0 0;line-height:1.5}
-.lw .err{color:var(--err);font-size:14px;margin:6px 0 0}
+.lw .err{color:var(--err);font-size:14px;font-weight:700;margin:8px 0 0;background:#fdeceb;border-radius:8px;padding:8px 12px}
 .lw .err:empty{display:none}
-.lw .bump{display:none;background:var(--indf);border-radius:10px;padding:12px 14px;margin-top:12px}
+.lw .bump{display:none;background:#fff8e6;border:1px solid #f1dfae;border-left:5px solid #e0a52a;border-radius:10px;padding:12px 14px;margin-top:12px}
 .lw .bump.show{display:block}
 .lw button.lwb{font:inherit;font-weight:600;border-radius:10px;padding:10px 20px;min-height:44px;cursor:pointer;border:1px solid var(--ind);background:var(--paper);color:var(--ind)}
 .lw button.lwb.main{background:var(--ind);color:#fff}
@@ -106,7 +122,7 @@ function mountWorkbook(el,opts){
   const $=id=>document.getElementById('lw-'+id);
 
   el.innerHTML=`<div class="lw">${HEAD}
-  <section class="card">
+  <section class="card intro">
     <h2><span class="n">1</span>시작하기 전에</h2>
     <p>AX 라이프휠은 내 삶의 여러 영역에서 AI와 함께하는 지금의 방식을 한눈에 보는 그림입니다.</p>
     <p>AI 시대에는 일하는 방식을 조직만 설계하지 않습니다. 무엇을 AI에게 맡기고 무엇을 내가 판단할지, 이제 각자가 자기 일과 삶의 방식을 설계합니다.</p>
@@ -116,8 +132,8 @@ function mountWorkbook(el,opts){
   <section class="card">
     <h2><span class="n">2–3</span>점수 매기기와 나의 AX 라이프휠</h2>
     <p class="q">이 영역에서 AI와 함께하는 지금 나의 방식에 얼마나 만족하나요?</p>
-    <p class="hint">'해당 없음'은 이 영역의 경험이 아예 없을 때만 고르세요. 지금은 쉬고 있거나 가끔 하는 활동이라도 경험이 있다면 점수를 매깁니다. AI를 쓰지 않은 영역도 점수를 매겨 주세요. AI 없이 하는 지금 방식이 만족스러우면 높게, 아쉬우면 낮게 주면 됩니다.</p>
-    <p class="hint">한 가지 일이 여러 영역에 걸치면, 그 일을 무엇을 위해 했는지로 고르세요.</p>
+    <div class="guide"><p class="hint">'해당 없음'은 이 영역의 경험이 아예 없을 때만 고르세요. 지금은 쉬고 있거나 가끔 하는 활동이라도 경험이 있다면 점수를 매깁니다. AI를 쓰지 않은 영역도 점수를 매겨 주세요. AI 없이 하는 지금 방식이 만족스러우면 높게, 아쉬우면 낮게 주면 됩니다.</p>
+    <p class="hint">한 가지 일이 여러 영역에 걸치면, 그 일을 무엇을 위해 했는지로 고르세요.</p></div>
     <div class="split">
       <div>
         <div class="scale"><span>0 전혀 만족하지 않는다</span><span>10 매우 만족한다</span></div>
@@ -156,7 +172,7 @@ function mountWorkbook(el,opts){
   <section class="card">
     <h2><span class="n">5</span>의미 있는 영역</h2>
     <p class="q">점수와 상관없이, 지금 나에게 의미 있는 영역을 1~3개 고르세요.</p>
-    <p class="hint">'해당 없음'으로 표시한 영역도 고를 수 있어요.</p>
+    <p class="hint tip">'해당 없음'으로 표시한 영역도 고를 수 있어요.</p>
     <div class="picks" id="lw-picks"></div>
     <p class="q">그중 앞으로 더 집중하고 싶은 영역 하나는?</p>
     <select id="lw-top"></select>
@@ -166,7 +182,7 @@ function mountWorkbook(el,opts){
   </section>
   <section class="card">
     <h2><span class="n">6</span>저장과 마무리</h2>
-    <p>저장한 내용은 언제든 수정할 수 있어요. 오늘 그린 휠은 수요일 워크숍 활동의 재료로 다시 씁니다.</p>
+    <p class="savenote">저장한 내용은 언제든 수정할 수 있어요. 오늘 그린 휠은 수요일 워크숍 활동의 재료로 다시 씁니다.</p>
     <div class="actions"><button class="lwb main" id="lw-save">저장하기</button><span class="status" id="lw-status" role="status" aria-live="polite"></span></div>
     <p class="err" id="lw-e7"></p>
   </section></div>`;
