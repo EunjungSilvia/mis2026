@@ -88,7 +88,7 @@ td .sc{color:var(--muted);font-size:.85em;margin-left:4px}
   </div>
 </section>
 </main>
-<script src="../journal/lifewheel.js?v=20261129e"></script>
+<script src="../journal/lifewheel.js?v=20261129f"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db=window.supabase.createClient('https://bwmbjfrrbeepfdfboqbg.supabase.co','sb_publishable_Ag59Uqz-yvH4AqznKHMg1g__p3sEvL0');
@@ -174,8 +174,7 @@ function detail(id,scroll){
     <div class="ans"><b>가장 높은 영역 · ${esc(nameOf(r.high_area))} ${esc(r.high_score)}점</b><div>${esc(r.high_reason)}</div></div>
     <div class="ans"><b>가장 낮은 영역 · ${esc(nameOf(r.low_area))} ${esc(r.low_score)}점</b><div>${esc(r.low_reason)}</div></div>
     <div class="ans"><b>의미 있는 영역</b><div>${esc((r.meaningful_areas||[]).map(nameOf).join(', '))}</div></div>
-    <div class="ans"><b>더 집중하고 싶은 영역 · ${esc(nameOf(r.focus_area))}</b><div>${esc(r.focus_answer)}</div></div>
-    ${r.bump_area?`<div class="ans"><b>1점 올리고 싶은 영역</b><div>${esc(nameOf(r.bump_area))}</div></div>`:''}</div></div>`
+    <div class="ans"><b>더 집중하고 싶은 영역 · ${esc(nameOf(r.focus_area))}</b><div>${esc(r.focus_answer)}</div></div></div></div>`
     :'<p class="note">아직 작성한 내용이 없습니다.</p>');
   d.classList.remove('hidden');
   if(r)radar($('dw'),scoresArr(r.scores),{overlay:avg});
