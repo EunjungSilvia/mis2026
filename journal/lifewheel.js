@@ -239,7 +239,7 @@ function mountWorkbook(el,opts){
   }
   const touch=()=>{dirty=true};
   function result(){
-    $('rStatus').textContent='저장하고 제출했어요 · '+st.saved;
+    $('rStatus').textContent='저장했어요 · '+st.saved;
     radar($('rWheel'),st.scores,{mark:[st.high,st.low],star:st.top});
     const val=n=>st.scores[NAMES.indexOf(n)];
     const meter=n=>{const v=val(n);return v==='na'?'<div class="meter">아직 경험이 없는 영역이에요</div>':`<div class="meter"><div class="tr"><div class="fl" style="width:${v*10}%"></div></div>${v}점</div>`};
