@@ -130,7 +130,7 @@ function mountWorkbook(el,opts){
     <p><b>AI를 많이 쓰는지 적게 쓰는지가 아니라, 지금 그 방식이 나에게 맞는지를 점수로 매겨 보세요.</b> 정답은 없고, 다른 사람과 비교할 필요도 없습니다.</p>
   </section>
   <section class="card">
-    <h2><span class="n">2–3</span>점수 매기기와 나의 AX 라이프휠</h2>
+    <h2><span class="n">2</span>점수 매기기와 나의 AX 라이프휠</h2>
     <p class="q">이 영역에서 AI와 함께하는 지금 나의 방식에 얼마나 만족하나요?</p>
     <div class="guide"><p class="hint">'해당 없음'은 이 영역의 경험이 아예 없을 때만 고르세요. 지금은 쉬고 있거나 가끔 하는 활동이라도 경험이 있다면 점수를 매깁니다. AI를 쓰지 않은 영역도 점수를 매겨 주세요. AI 없이 하는 지금 방식이 만족스러우면 높게, 아쉬우면 낮게 주면 됩니다.</p>
     <p class="hint">한 가지 일이 여러 영역에 걸치면, 그 일을 무엇을 위해 했는지로 고르세요.</p></div>
@@ -152,7 +152,7 @@ function mountWorkbook(el,opts){
     </div>
   </section>
   <section class="card">
-    <h2><span class="n">4</span>높은 영역과 낮은 영역</h2>
+    <h2><span class="n">3</span>높은 영역과 낮은 영역</h2>
     <div class="grid2">
       <div>
         <p class="q">만족도가 가장 높은 영역</p>
@@ -170,7 +170,7 @@ function mountWorkbook(el,opts){
     <p class="err" id="lw-e4"></p>
   </section>
   <section class="card">
-    <h2><span class="n">5</span>의미 있는 영역</h2>
+    <h2><span class="n">4</span>의미 있는 영역</h2>
     <p class="q">점수와 상관없이, 지금 나에게 의미 있는 영역을 1~3개 고르세요.</p>
     <p class="hint tip">'해당 없음'으로 표시한 영역도 고를 수 있어요.</p>
     <div class="picks" id="lw-picks"></div>
@@ -181,7 +181,7 @@ function mountWorkbook(el,opts){
     <p class="err" id="lw-e6"></p>
   </section>
   <section class="card">
-    <h2><span class="n">6</span>저장과 마무리</h2>
+    <h2><span class="n">5</span>저장과 마무리</h2>
     <p class="savenote">저장한 내용은 언제든 수정할 수 있어요. 오늘 그린 휠은 수요일 워크숍 활동의 재료로 다시 씁니다.</p>
     <div class="actions"><button class="lwb main" id="lw-save">저장하기</button><span class="status" id="lw-status" role="status" aria-live="polite"></span></div>
     <p class="err" id="lw-e7"></p>
