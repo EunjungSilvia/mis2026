@@ -74,6 +74,11 @@ const CSS=`
 .lw button.lwb:disabled{opacity:.6;cursor:wait}
 .lw .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .lw .status{color:var(--sub);font-size:14px}
+.lw [hidden]{display:none!important}
+.lw .card.result{border:2px solid #d9d3f6}
+.lw .card.result .pickbox{border-left:5px solid var(--cor);padding:12px 16px;margin-bottom:12px}
+.lw .card.result .txt{white-space:pre-wrap;word-break:break-word}
+.lw .ans{margin:10px 0;white-space:pre-wrap;word-break:break-word}.lw .ans b{display:block;font-size:13.5px;color:var(--sub);font-weight:700;white-space:normal}
 .lw .fig{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:500/400}
 .lw .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .lw .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);justify-content:center;margin-top:4px}
@@ -96,10 +101,10 @@ function radar(svg,scores,o={}){
   if(o.overlay){const Q=o.overlay.map((v,i)=>typeof v==='number'?pt(i,R*v/10):null).filter(Boolean);
     if(Q.length>=2)h+=`<polygon points="${Q.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${COR}" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>`}
   A.forEach(([n,,sh],i)=>{const[x,y]=pt(i,R+34),c=Math.cos((-90+45*i)*Math.PI/180),an=Math.abs(c)<.2?'middle':c>0?'start':'end';
-    const v=scores[i];
+    const v=scores[i],star=o.star===n?'★ ':'';
     const sub=o.sub?o.sub(i):(v==='na'?'해당 없음':typeof v==='number'?String(v):'');
     const dy=Math.abs(c)<.2?(y<CY?-6:10):0;
-    h+=`<text x="${x}" y="${y+dy}" text-anchor="${an}" font-size="16" font-weight="600" fill="var(--ink)">${esc(sh||n)}</text>`;
+    h+=`<text x="${x}" y="${y+dy}" text-anchor="${an}" font-size="16" font-weight="600" fill="${star?COR:'var(--ink)'}">${esc(star+(sh||n))}</text>`;
     if(sub)h+=`<text x="${x}" y="${y+dy+18}" text-anchor="${an}" font-size="13" fill="var(--sub)">${esc(sub)}</text>`});
   svg.innerHTML=h;
 }
@@ -114,14 +119,28 @@ function closedHTML(){injectCSS();return '<div class="lw">'+HEAD+'<section class
 function mountWorkbook(el,opts){
   injectCSS();
   const blank=()=>({scores:Array(8).fill(null),bump:'',high:'',highWhy:'',low:'',lowWhy:'',mean:[],top:'',topAns:'',saved:''});
-  let st=blank(),dirty=false;
-  if(opts.draft){st=Object.assign(blank(),JSON.parse(JSON.stringify(opts.draft.st)));dirty=!!opts.draft.dirty}
+  let st=blank(),dirty=false,editing=false;
+  if(opts.draft){st=Object.assign(blank(),JSON.parse(JSON.stringify(opts.draft.st)));dirty=!!opts.draft.dirty;editing=!!opts.draft.editing}
   else if(opts.record){const r=opts.record;
     st=Object.assign(blank(),{scores:scoresArr(r.scores),bump:nameOf(r.bump_area),high:nameOf(r.high_area),highWhy:r.high_reason||'',low:nameOf(r.low_area),lowWhy:r.low_reason||'',
       mean:(r.meaningful_areas||[]).map(nameOf).filter(Boolean),top:nameOf(r.focus_area),topAns:r.focus_answer||'',saved:fmt(r.updated_at)})}
   const $=id=>document.getElementById('lw-'+id);
 
   el.innerHTML=`<div class="lw">${HEAD}
+  <section class="card result" id="lw-result" hidden>
+    <h2>나의 AX 라이프휠</h2>
+    <p class="status" id="lw-rStatus"></p>
+    <p>오늘 그린 휠은 수요일 워크숍 활동의 재료로 다시 씁니다. 고치고 싶은 곳이 있으면 언제든 수정할 수 있어요.</p>
+    <div class="split">
+      <div>
+        <div class="fig"><svg id="lw-rWheel" viewBox="-50 0 500 400" role="img" aria-label="나의 AX 라이프휠"></svg></div>
+        <div class="legend"><span><i style="background:var(--gray)"></i>해당 없음</span><span><i style="background:var(--cor);border-radius:50%"></i>0점 (빈 칸)</span><span><i style="border:2px solid var(--ink)"></i>가장 높은·낮은 영역</span><span style="color:var(--cor)">★ 더 집중하고 싶은 영역</span></div>
+      </div>
+      <div id="lw-rAns"></div>
+    </div>
+    <div class="actions" style="margin-top:16px"><button class="lwb main" id="lw-edit">다시 수정하기</button></div>
+  </section>
+  <div id="lw-form">
   <section class="card intro">
     <h2><span class="n">1</span>시작하기 전에</h2>
     <p>AX 라이프휠은 내 삶의 여러 영역에서 AI와 함께하는 지금의 방식을 한눈에 보는 그림입니다.</p>
@@ -182,10 +201,10 @@ function mountWorkbook(el,opts){
   </section>
   <section class="card">
     <h2><span class="n">5</span>저장과 마무리</h2>
-    <p class="savenote">저장한 내용은 언제든 수정할 수 있어요. 오늘 그린 휠은 수요일 워크숍 활동의 재료로 다시 씁니다.</p>
-    <div class="actions"><button class="lwb main" id="lw-save">저장하기</button><span class="status" id="lw-status" role="status" aria-live="polite"></span></div>
+    <p class="savenote">오늘 그린 휠은 수요일 워크숍 활동의 재료로 다시 씁니다. <b>저장해야 수요일 워크숍에서 이 휠을 다시 볼 수 있어요.</b> 저장한 내용은 언제든 수정할 수 있어요.</p>
+    <div class="actions"><button class="lwb main" id="lw-save">저장하고 제출하기</button><span class="status" id="lw-status" role="status" aria-live="polite"></span></div>
     <p class="err" id="lw-e7"></p>
-  </section></div>`;
+  </section></div></div>`;
 
   $('rows').innerHTML=A.map(([n,ex,,df],i)=>`<div class="lrow"><div class="an"><b>${n}</b><span>${df}</span><span class="ex">예) ${ex}</span></div><div class="ctl"><input type="range" min="0" max="10" step="1" value="5" id="lw-r${i}" aria-label="${n} 만족도" class="unset"><output id="lw-o${i}" class="empty">미입력</output><label class="chk"><input type="checkbox" id="lw-n${i}">해당 없음</label></div></div>`).join('');
   $('picks').innerHTML=A.map(([n],i)=>`<label class="chk"><input type="checkbox" id="lw-p${i}" value="${n}">${n}</label>`).join('');
@@ -214,9 +233,22 @@ function mountWorkbook(el,opts){
     radar($('wheel'),st.scores,{mark:[st.high,st.low]});
   }
   const touch=()=>{dirty=true};
+  const scoreOf=n=>{const v=st.scores[NAMES.indexOf(n)];return v==='na'?'해당 없음':typeof v==='number'?v+'점':''};
+  function result(){
+    $('rStatus').textContent='저장하고 제출했어요 · '+st.saved;
+    radar($('rWheel'),st.scores,{mark:[st.high,st.low],star:st.top});
+    $('rAns').innerHTML=`<div class="pickbox"><p class="hint" style="margin:0">★ 앞으로 더 집중하고 싶은 영역</p><div class="big">${esc(st.top)}<small>${esc(scoreOf(st.top))}</small></div><p class="hint" style="margin:8px 0 2px">이 영역에서 AI와 함께하는 방식이 이렇게 달라지면 만족도가 올라갈 것 같아요</p><p class="txt" style="margin:0">${esc(st.topAns)}</p></div>
+    <div class="ans"><b>만족도가 가장 높은 영역 · ${esc(st.high)} ${esc(scoreOf(st.high))}</b>${esc(st.highWhy)}</div>
+    <div class="ans"><b>만족도가 가장 낮은 영역 · ${esc(st.low)} ${esc(scoreOf(st.low))}</b>${esc(st.lowWhy)}</div>
+    <div class="ans"><b>의미 있는 영역</b>${esc(st.mean.join(', '))}</div>
+    ${st.bump?`<div class="ans"><b>1점 올리고 싶은 영역</b>${esc(st.bump)}</div>`:''}`;
+  }
+  // 저장한 학생은 결과 화면부터, '다시 수정하기'를 누르면 입력 화면
+  function route(){const r=!!st.saved&&!editing;$('form').hidden=r;$('result').hidden=!r;if(r)result();else refresh()}
   ['highWhy','lowWhy','topAns'].forEach(k=>$(k).value=st[k]||'');
   $('status').textContent=st.saved?'마지막 저장: '+st.saved:'';
-  refresh();
+  route();
+  $('edit').addEventListener('click',()=>{editing=true;route();el.scrollIntoView({block:'start'});window.scrollTo({top:0})});
 
   A.forEach((_,i)=>{
     $('r'+i).addEventListener('input',e=>{st.scores[i]=+e.target.value;$('e2').textContent='';touch();refresh()});
@@ -250,12 +282,12 @@ function mountWorkbook(el,opts){
     const b=$('save');b.disabled=true;$('status').textContent='저장 중…';
     let r=null;try{r=await opts.save(payload)}catch(e){r=null}
     b.disabled=false;
-    if(r&&r.ok){st.saved=fmt(r.updated_at||new Date());dirty=false;$('status').textContent='저장했어요 · '+st.saved;opts.onSaved&&opts.onSaved(payload,r)}
+    if(r&&r.ok){st.saved=fmt(r.updated_at||new Date());dirty=false;editing=false;$('status').textContent='저장했어요 · '+st.saved;opts.onSaved&&opts.onSaved(payload,r);route();window.scrollTo({top:0})}
     else if(r&&r.code==='closed'){opts.onClosed&&opts.onClosed()}
-    else $('status').textContent='저장 실패 · 인터넷 연결을 확인해 주세요';
+    else{$('status').textContent='';$('e7').textContent='저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}
   });
 
-  return {isDirty:()=>dirty,draft:()=>({st:JSON.parse(JSON.stringify(st)),dirty})};
+  return {isDirty:()=>dirty,draft:()=>({st:JSON.parse(JSON.stringify(st)),dirty,editing})};
 }
 
 window.LIFEWHEEL={A,CODES,NAMES,nameOf,codeOf,esc,fmt,radar,scoresArr,injectCSS,closedHTML,mountWorkbook};
