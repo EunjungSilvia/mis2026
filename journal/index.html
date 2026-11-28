@@ -124,6 +124,7 @@ table.sheet{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom
 </div>
 <div id="printArea"></div>
 <script src="weeks.js"></script>
+<script src="lifewheel.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
@@ -132,11 +133,12 @@ const WEEKS=window.JOURNAL_WEEKS, SKEY='mis2026_journal_session';
 const $=id=>document.getElementById(id);
 const status=$('saveStatus'),label=$('saveText');
 let cred=null, profile=null, journals={}, page='home', week=null, timer=null, saving=false, dirty=false, rev=0;
+let lw=null, lwView=null, lwDraft=null; // 13주차 AX 라이프휠: 서버 상태, 열린 워크북, 저장 전 상태
 
 const PAGES=[
   {id:'home',label:'홈',open:true},
   ...WEEKS.map(w=>({id:'w'+w.week,label:w.week+'주차 기록',open:w.open,week:w.week})),
-  {id:'workshop',label:'13주차 워크숍',open:false},
+  {id:'workshop',label:'13주차 워크숍',open:true},
   {id:'canvas',label:'나의 AX Canvas',open:false}
 ];
 
@@ -155,6 +157,8 @@ async function open(nick,pin){
     $('whoName').textContent=profile.full_name;
     $('whoMeta').textContent='학번 '+profile.student_number+' · '+(profile.section_code||'')+'분반';
     show('workspace');setState('ok','');
+    lw=null;lwView=null;lwDraft=null;await loadLW();
+    if(new URLSearchParams(location.search).get('page')==='workshop'){go('workshop');return data}
     const q=Number(new URLSearchParams(location.search).get('week'));
     const target=PAGES.find(p=>p.week===q&&p.open)||PAGES.filter(p=>p.week&&p.open).pop();
     go(target?target.id:'home');
@@ -222,25 +226,53 @@ $('linkBtn').onclick=async()=>{
 };
 
 function renderNav(){
-  $('nav').innerHTML=PAGES.map(p=>'<button data-p="'+p.id+'"'+(p.id===page?' class="on"':'')+(p.open?'':' disabled')+'><span>'+esc(p.label)+'</span>'+(!p.open?'<span class="tag">준비 중</span>':(p.week&&hasContent(p.week)?'<span class="done">✓</span>':''))+'</button>').join('');
+  $('nav').innerHTML=PAGES.map(p=>'<button data-p="'+p.id+'"'+(p.id===page?' class="on"':'')+(p.open?'':' disabled')+'><span>'+esc(p.label)+'</span>'+(!p.open?'<span class="tag">준비 중</span>':((p.week&&hasContent(p.week))||(p.id==='workshop'&&lwDone())?'<span class="done">✓</span>':''))+'</button>').join('');
   $('nav').querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>go(b.dataset.p));
 }
 async function go(id){
   await flush();
+  if(page==='workshop'&&lwView)lwDraft=lwView.draft();lwView=null;
   page=id;const p=PAGES.find(x=>x.id===id);week=p.week||null;renderNav();
-  if(id==='home')renderHome();else if(p.week)renderWeek(p.week);
+  if(id==='home')renderHome();else if(id==='workshop')renderWorkshop();else if(p.week)renderWeek(p.week);
   window.scrollTo(0,0);
 }
 function renderHome(){
   const rows=PAGES.filter(p=>p.id!=='home').map(p=>{
-    const done=p.week&&hasContent(p.week);
+    const done=p.week?hasContent(p.week):p.id==='workshop'&&lwDone();
+    const shut=!p.open||(p.id==='workshop'&&lw&&lw.ok&&!lw.open);
     const desc=p.week?(WEEKS.find(w=>w.week===p.week).title.replace(/^\d+주차 · /,'')):(p.id==='workshop'?'세 주차의 기록을 다시 꺼내 자신의 관점으로 정리합니다.':'내가 선택한 내용으로 최종 결과물을 구성합니다.');
-    const right=!p.open?'<span class="pill">준비 중</span>':(done?'<span class="pill" style="background:#e6f3ea;color:#24704a">작성함</span>':'<span class="pill">작성 전</span>');
+    const right=shut?'<span class="pill">준비 중</span>':(done?'<span class="pill" style="background:#e6f3ea;color:#24704a">작성함</span>':'<span class="pill">작성 전</span>');
     return '<div class="box row'+(p.open?'':' locked')+'" data-p="'+p.id+'"><div><div class="t">'+esc(p.label)+'</div><div class="d">'+esc(desc)+'</div></div>'+right+'</div>';
   }).join('');
   $('content').innerHTML='<h1>'+esc(profile.full_name)+'님의 학습기록</h1><p class="lead">10~12주차 AI 미니 미션을 마칠 때마다 이곳에 기록을 남깁니다. 쌓인 기록은 13주차 워크숍에서 다시 꺼내 나의 AX Canvas로 정리합니다.</p><div style="margin-bottom:14px"><button class="btn-ghost" id="pdfAll">작성한 기록 전체 PDF로 저장</button></div>'+rows;
   $('content').querySelectorAll('.box.row:not(.locked)').forEach(b=>b.onclick=()=>go(b.dataset.p));
   setState('ok','');
+}
+// ---------- 13주차 워크숍: AX 라이프휠 ----------
+function lwDone(){return !!(lw&&lw.ok&&lw.open&&lw.record)}
+async function loadLW(){
+  if(!cred)return;
+  try{const {data,error}=await db.rpc('lifewheel_open',{p_nickname:cred.nick,p_pin:cred.pin});lw=(error||!data)?{ok:false,code:'error'}:data}
+  catch(e){lw={ok:false,code:'error'}}
+}
+async function renderWorkshop(){
+  const c=$('content');c.innerHTML='<p class="lead">불러오는 중…</p>';setState('ok','');
+  await loadLW();
+  if(page!=='workshop')return;
+  renderNav();
+  if(!lw||!lw.ok){c.innerHTML='<p class="notice error">연결 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.</p>';return}
+  if(!lw.open){lwDraft=null;c.innerHTML=window.LIFEWHEEL.closedHTML();return}
+  lwView=window.LIFEWHEEL.mountWorkbook(c,{
+    record:lw.record,draft:lwDraft,
+    save:async payload=>{
+      const {data,error}=await db.rpc('lifewheel_save',{p_nickname:cred.nick,p_pin:cred.pin,p_data:payload});
+      if(error||!data)return {ok:false,code:'error'};
+      return data;
+    },
+    onSaved:(payload,r)=>{lw.record=Object.assign({},payload,{updated_at:r.updated_at});lwDraft=null;renderNav()},
+    onClosed:()=>{lw.open=false;lwView=null;lwDraft=null;c.innerHTML=window.LIFEWHEEL.closedHTML();renderNav()}
+  });
+  lwDraft=null;
 }
 function cell(key,val,tall){return '<textarea class="cellin'+(tall?' tall':'')+'" id="f_'+key+'" data-key="'+key+'" rows="1">'+esc(val)+'</textarea>'}
 function lbl(f){return esc(f.label)+(f.hint?'<small>'+esc(f.hint)+'</small>':'')}
@@ -321,8 +353,8 @@ async function save(){
   renderNav();
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)flush()});
-window.addEventListener('beforeunload',e=>{if(dirty||saving){e.preventDefault();e.returnValue=''}});
-$('logout').onclick=async()=>{await flush();if(dirty){setState('error','저장되지 않은 내용이 있어요');return}cred=null;profile=null;journals={};try{sessionStorage.removeItem(SKEY)}catch(e){}$('pin').value='';show('login')};
+window.addEventListener('beforeunload',e=>{if(dirty||saving||(lwView&&lwView.isDirty())){e.preventDefault();e.returnValue=''}});
+$('logout').onclick=async()=>{await flush();if(dirty){setState('error','저장되지 않은 내용이 있어요');return}cred=null;profile=null;journals={};lw=null;lwView=null;lwDraft=null;page='home';try{sessionStorage.removeItem(SKEY)}catch(e){}$('pin').value='';show('login')};
 
 (async()=>{try{const c=JSON.parse(sessionStorage.getItem(SKEY)||'null');if(c&&c.nick&&c.pin){const r=await open(c.nick,c.pin);if(r.ok)return}}catch(e){}
   try{$('nick').value=localStorage.getItem('mis2026_site_nickname')||''}catch(e){}show('login')})();
