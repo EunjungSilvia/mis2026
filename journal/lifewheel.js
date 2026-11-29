@@ -29,7 +29,7 @@ const CSS=`
 .lw .hint.tip{display:inline-block;background:#fff8e6;color:#5a4410;border-radius:8px;padding:4px 10px;font-size:14px}
 .lw .savenote{background:#f3f1fd;border-radius:10px;padding:10px 14px;margin:0 0 14px!important}
 .lw .q{font-weight:800;font-size:17px;margin:20px 0 8px;padding-left:12px;border-left:4px solid var(--ind);line-height:1.45}
-.lw .notice{color:#c0392b;font-weight:700;font-size:15px;line-height:1.6;margin:0 0 12px;padding:10px 14px;background:#fdf0ee;border:1px solid #f3c7c0;border-radius:10px}
+.lw .notice{color:#c0392b;font-weight:700;font-size:15px;line-height:1.6;margin:12px 0 0;padding:10px 14px;background:#fdf0ee;border:1px solid #f3c7c0;border-radius:10px}
 .lw .card h2+.q{margin-top:6px}
 .lw .hint{color:var(--sub);font-size:14px;margin:4px 0;line-height:1.6}
 .lw p{margin:6px 0}
@@ -165,7 +165,6 @@ function mountWorkbook(el,opts){
   <section class="card">
     <h2><span class="n">2</span>점수 매기기와 나의 AX 라이프휠</h2>
     <p class="q">이 영역에서 AI와 함께하는 지금 나의 방식에 얼마나 만족하나요?</p>
-    <p class="notice">점수는 성적과 관계없습니다. AI를 많이 쓰는지 적게 쓰는지와도 상관없이, 지금의 활용에 내가 스스로 얼마나 만족하는지만 매겨 주세요.</p>
     <div class="guide"><p class="hint">'해당 없음'은 이 영역의 경험이 아예 없을 때만 고르세요. 지금은 쉬고 있거나 가끔 하는 활동이라도 경험이 있다면 점수를 매깁니다. AI를 쓰지 않은 영역도 점수를 매겨 주세요. AI 없이 하는 지금 방식이 만족스러우면 높게, 아쉬우면 낮게 주면 됩니다.</p>
     <p class="hint">한 가지 일이 여러 영역에 걸치면, 그 일을 무엇을 위해 했는지로 고르세요.</p>
     <p class="hint">글·디자인·영상을 만드는 일은, 그 일을 한 영역에 매기세요.</p></div>
@@ -174,7 +173,7 @@ function mountWorkbook(el,opts){
         <div class="scale"><span>0 전혀 만족하지 않는다</span><span>10 매우 만족한다</span></div>
         <div id="lw-rows"></div>
         <p class="err" id="lw-e2"></p>
-        <p class="fine">입력한 내용은 참여도로만 성적에 반영되고, 교수자는 수업 운영을 위해 기록을 볼 수 있어요. 점수의 높고 낮음은 성적과 상관없으니 솔직하게 매겨 주세요.</p>
+        <p class="notice">점수는 성적과 관계없고, AI를 얼마나 많이 쓰는지와도 상관없어요. 지금의 활용에 스스로 얼마나 만족하는지만 매겨 주세요.</p>
       </div>
       <div class="wheelbox">
         <div class="fig"><svg id="lw-wheel" viewBox="-50 0 500 400" role="img" aria-label="나의 AX 라이프휠"></svg></div>
