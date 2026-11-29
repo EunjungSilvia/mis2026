@@ -88,7 +88,7 @@ td .sc{color:var(--muted);font-size:.85em;margin-left:4px}
   </div>
 </section>
 </main>
-<script src="../journal/lifewheel.js?v=20261129l"></script>
+<script src="../journal/lifewheel.js?v=20261129m"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db=window.supabase.createClient('https://bwmbjfrrbeepfdfboqbg.supabase.co','sb_publishable_Ag59Uqz-yvH4AqznKHMg1g__p3sEvL0');
@@ -148,10 +148,9 @@ const areaCell=(r,k)=>r?esc(nameOf(r[k+'_area']))+'<span class="sc">'+esc(r[k+'_
 function render(){
   const list=people(),done=list.filter(s=>recs.has(s.id)),rs=done.map(s=>recs.get(s.id));
   $('count').textContent='작성 '+done.length+'명 / 전체 '+list.length+'명';
-  // 반 평균: 점수를 매긴 학생만, 해당 없음은 따로
-  avg=CODES.map(c=>{const v=rs.map(r=>r.scores?.[c]).filter(x=>typeof x==='number');return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:(rs.some(r=>r.scores?.[c]==='na')?'na':null)});
-  const na=CODES.map(c=>rs.filter(r=>r.scores?.[c]==='na').length);
-  radar($('avgWheel'),avg,{sub:i=>[typeof avg[i]==='number'?'평균 '+avg[i].toFixed(1):'',na[i]?'해당 없음 '+na[i]+'명':''].filter(Boolean).join(' · ')});
+  // 반 평균: 점수를 매긴 학생만 ('해당 없음'은 v2.0에서 없앰)
+  avg=CODES.map(c=>{const v=rs.map(r=>r.scores?.[c]).filter(x=>typeof x==='number');return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null});
+  radar($('avgWheel'),avg,{sub:i=>typeof avg[i]==='number'?'평균 '+avg[i].toFixed(1):''});
   $('avgN').textContent='응답 '+rs.length+'명';
   const cnt=CODES.map(c=>[nameOf(c),rs.filter(r=>r.focus_area===c).length]).sort((a,b)=>b[1]-a[1]);
   const mx=Math.max(1,...cnt.map(c=>c[1]));

@@ -46,7 +46,6 @@ const CSS=`
 .lw .ctl input.unset{opacity:.35}
 .lw .ctl output{min-width:4.2em;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ind)}
 .lw .ctl output.empty{color:var(--sub);font-weight:400;font-size:14px}
-.lw .ctl output.na{color:var(--sub)}
 .lw .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:44px;cursor:pointer}
 .lw .picks .chk{font-size:15px;font-weight:600;background:#fff;border:1.5px solid #d6d2ea;border-radius:999px;padding:4px 14px 4px 10px;min-height:44px}
 .lw .picks .chk:has(input:checked){background:#f3f1fd;border-color:var(--ind);color:#2f2780}
@@ -99,14 +98,13 @@ const CSS=`
 `;
 function injectCSS(){if(document.getElementById('lw-style'))return;const s=document.createElement('style');s.id='lw-style';s.textContent=CSS;document.head.appendChild(s)}
 
-// ---------- 휠 (칸 채우기). scores: 영역 순서 배열, 값은 0~10 / 'na' / null ----------
+// ---------- 휠 (칸 채우기). scores: 영역 순서 배열, 값은 0~10 / null ('해당 없음'은 v2.0에서 없앰) ----------
 const CX=200,CY=200,R=120,STEP=360/A.length;
 const pt=(i,r)=>{const a=(-90+STEP*i)*Math.PI/180;return[CX+r*Math.cos(a),CY+r*Math.sin(a)]};
 function radar(svg,scores,o={}){
   const wedge=(i,r)=>{const[a1,b1]=pt(i-.5,r),[a2,b2]=pt(i+.5,r);return `M${CX},${CY} L${a1},${b1} A${r},${r} 0 0 1 ${a2},${b2} Z`};
   let h='';
-  scores.forEach((v,i)=>{if(v==='na')h+=`<path d="${wedge(i,R)}" fill="var(--gray)" opacity=".6"/>`;
-    else if(typeof v==='number'&&v>0)h+=`<path d="${wedge(i,R*v/10)}" fill="${IND}" opacity=".78"/>`});
+  scores.forEach((v,i)=>{if(typeof v==='number'&&v>0)h+=`<path d="${wedge(i,R*v/10)}" fill="${IND}" opacity=".78"/>`});
   [2,4,6,8,10].forEach(k=>{h+=`<circle cx="${CX}" cy="${CY}" r="${R*k/10}" fill="none" stroke="var(--line)" stroke-width="${k===10?1.5:1}"/>`});
   A.forEach((_,i)=>{const[x,y]=pt(i-.5,R);h+=`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="var(--paper)" stroke-width="2.5"/><line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`});
   scores.forEach((v,i)=>{if(v===0){const[x,y]=pt(i,14);h+=`<circle cx="${x}" cy="${y}" r="5" fill="${COR}"/>`}});
@@ -115,14 +113,14 @@ function radar(svg,scores,o={}){
     if(Q.length>=2)h+=`<polygon points="${Q.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${COR}" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>`}
   A.forEach(([n,,sh],i)=>{const[x,y]=pt(i,R+34),c=Math.cos((-90+STEP*i)*Math.PI/180),an=Math.abs(c)<.2?'middle':c>0?'start':'end';
     const v=scores[i],star=o.star===n?'★ ':'';
-    const sub=o.sub?o.sub(i):(v==='na'?'해당 없음':typeof v==='number'?String(v):'');
+    const sub=o.sub?o.sub(i):(typeof v==='number'?String(v):'');
     const dy=Math.abs(c)<.2?(y<CY?-6:10):0;
     h+=`<text x="${x}" y="${y+dy}" text-anchor="${an}" font-size="16" font-weight="600" fill="${star?COR:'var(--ink)'}">${esc(star+(sh||n))}</text>`;
     if(sub)h+=`<text x="${x}" y="${y+dy+18}" text-anchor="${an}" font-size="13" fill="var(--sub)">${esc(sub)}</text>`});
   svg.innerHTML=h;
 }
 // DB 기록의 scores 객체({study:7,...}) → 영역 순서 배열
-const scoresArr=obj=>CODES.map(c=>{const v=obj&&obj[c];return v==='na'?'na':typeof v==='number'?v:null});
+const scoresArr=obj=>CODES.map(c=>{const v=obj&&obj[c];return typeof v==='number'?v:null}); // 예전 'na'는 미입력으로
 
 const HEAD='<div class="crumb">MIS Learning Hub › My AX Workspace › 13주차 워크숍</div><h1 class="lw-title">AX 라이프휠</h1>';
 function closedHTML(){injectCSS();return '<div class="lw">'+HEAD+'<section class="card"><p>월요일 수업 시간에 열립니다.</p></section></div>'}
@@ -147,7 +145,7 @@ function mountWorkbook(el,opts){
     <div class="split">
       <div>
         <div class="fig"><svg id="lw-rWheel" viewBox="-50 0 500 400" role="img" aria-label="나의 AX 라이프휠"></svg></div>
-        <div class="legend"><span><i style="background:var(--gray)"></i>해당 없음</span><span><i style="background:var(--cor);border-radius:50%"></i>0점 (빈 칸)</span><span><i style="border:2px solid var(--ink)"></i>가장 높은·낮은 영역</span><span style="color:var(--cor)">★ 더 집중하고 싶은 영역</span></div>
+        <div class="legend"><span><i style="background:var(--cor);border-radius:50%"></i>0점 (빈 칸)</span><span><i style="border:2px solid var(--ink)"></i>가장 높은·낮은 영역</span><span style="color:var(--cor)">★ 더 집중하고 싶은 영역</span></div>
       </div>
       <div id="lw-rAns"></div>
     </div>
@@ -165,7 +163,7 @@ function mountWorkbook(el,opts){
   <section class="card">
     <h2><span class="n">2</span>점수 매기기와 나의 AX 라이프휠</h2>
     <p class="q">이 영역에서 AI와 함께하는 지금 나의 방식에 얼마나 만족하나요?</p>
-    <div class="guide"><p class="hint">'해당 없음'은 이 영역의 경험이 아예 없을 때만 고르세요. 지금은 쉬고 있거나 가끔 하는 활동이라도 경험이 있다면 점수를 매깁니다. AI를 쓰지 않은 영역도 점수를 매겨 주세요. AI 없이 하는 지금 방식이 만족스러우면 높게, 아쉬우면 낮게 주면 됩니다.</p>
+    <div class="guide"><p class="hint">모든 영역에 점수를 매겨 주세요. AI를 쓰지 않는 영역도 AI 없이 하는 지금 방식이 만족스러우면 높게, 아쉬우면 낮게 주면 됩니다.</p>
     <p class="hint">한 가지 일이 여러 영역에 걸치면, 그 일을 무엇을 위해 했는지로 고르세요.</p>
     <p class="hint">글·디자인·영상을 만드는 일은, 그 일을 한 영역에 매기세요.</p></div>
     <div class="split">
@@ -177,7 +175,7 @@ function mountWorkbook(el,opts){
       </div>
       <div class="wheelbox">
         <div class="fig"><svg id="lw-wheel" viewBox="-50 0 500 400" role="img" aria-label="나의 AX 라이프휠"></svg></div>
-        <div class="legend"><span><i style="background:var(--gray)"></i>해당 없음</span><span><i style="background:var(--cor);border-radius:50%"></i>0점 (빈 칸)</span><span><i style="border:2px solid var(--ink)"></i>가장 높은·낮은 영역</span></div>
+        <div class="legend"><span><i style="background:var(--cor);border-radius:50%"></i>0점 (빈 칸)</span><span><i style="border:2px solid var(--ink)"></i>가장 높은·낮은 영역</span></div>
       </div>
     </div>
   </section>
@@ -202,7 +200,6 @@ function mountWorkbook(el,opts){
   <section class="card">
     <h2><span class="n">4</span>의미 있는 영역</h2>
     <p class="q">점수와 상관없이, 지금 나에게 의미 있는 영역을 1~3개 고르세요.</p>
-    <p class="hint tip">'해당 없음'으로 표시한 영역도 고를 수 있어요.</p>
     <div class="picks" id="lw-picks"></div>
     <p class="q">그중 앞으로 더 집중하고 싶은 영역 하나는?</p>
     <select id="lw-top"></select>
@@ -217,7 +214,7 @@ function mountWorkbook(el,opts){
     <p class="err" id="lw-e7"></p>
   </section></div></div>`;
 
-  $('rows').innerHTML=A.map(([n,ex,,df],i)=>`<div class="lrow"><div class="an"><b>${n}</b><span>${df}</span><span class="ex">예) ${ex}</span></div><div class="ctl"><input type="range" min="0" max="10" step="1" value="5" id="lw-r${i}" aria-label="${n} 만족도" class="unset"><output id="lw-o${i}" class="empty">미입력</output><label class="chk"><input type="checkbox" id="lw-n${i}">해당 없음</label></div></div>`).join('');
+  $('rows').innerHTML=A.map(([n,ex,,df],i)=>`<div class="lrow"><div class="an"><b>${n}</b><span>${df}</span><span class="ex">예) ${ex}</span></div><div class="ctl"><input type="range" min="0" max="10" step="1" value="5" id="lw-r${i}" aria-label="${n} 만족도" class="unset"><output id="lw-o${i}" class="empty">미입력</output></div></div>`).join('');
   $('picks').innerHTML=A.map(([n],i)=>`<label class="chk"><input type="checkbox" id="lw-p${i}" value="${n}">${n}</label>`).join('');
 
   const fill=(sel,list,cur,ph)=>{sel.innerHTML=`<option value="">${ph}</option>`+list.map(n=>`<option${n===cur?' selected':''}>${n}</option>`).join('');if(!list.includes(cur))sel.value=''};
@@ -231,11 +228,11 @@ function mountWorkbook(el,opts){
       el.innerHTML=`<p class="hint" style="margin-top:0">${t}점인 영역이 ${tied.length}개예요. 하나를 골라 이유를 써 보세요.</p><select data-k="${k}"><option value="">영역 고르기</option>${tied.map(n=>`<option${n===st[k]?' selected':''}>${n}</option>`).join('')}</select>`};
     box('high',Math.max);box('low',Math.min);
     fill($('top'),st.mean,st.top,st.mean.length?'영역 고르기':'먼저 위에서 1~3개를 고르세요');if(st.mean.length===1)$('top').value=st.mean[0];st.top=$('top').value;
-    A.forEach((_,i)=>{const v=st.scores[i],o=$('o'+i),r=$('r'+i),c=$('n'+i);
-      c.checked=v==='na';r.disabled=v==='na';r.classList.toggle('unset',typeof v!=='number');
+    A.forEach((_,i)=>{const v=st.scores[i],o=$('o'+i),r=$('r'+i);
+      r.classList.toggle('unset',typeof v!=='number');
       if(typeof v==='number')r.value=v;
-      o.textContent=v==='na'?'해당 없음':typeof v==='number'?v+'점':'미입력';
-      o.className=v==='na'?'na':typeof v==='number'?'':'empty'});
+      o.textContent=typeof v==='number'?v+'점':'미입력';
+      o.className=typeof v==='number'?'':'empty'});
     A.forEach(([n],i)=>{$('p'+i).checked=st.mean.includes(n)});
     radar($('wheel'),st.scores,{mark:[st.high,st.low]});
   }
@@ -244,7 +241,7 @@ function mountWorkbook(el,opts){
     $('rStatus').textContent='저장했어요 · '+st.saved;
     radar($('rWheel'),st.scores,{mark:[st.high,st.low],star:st.top});
     const val=n=>st.scores[NAMES.indexOf(n)];
-    const meter=n=>{const v=val(n);return v==='na'?'<div class="meter">아직 경험이 없는 영역이에요</div>':`<div class="meter"><div class="tr"><div class="fl" style="width:${v*10}%"></div></div>${v}점</div>`};
+    const meter=n=>{const v=val(n);if(typeof v!=='number')return '';return `<div class="meter"><div class="tr"><div class="fl" style="width:${v*10}%"></div></div>${v}점</div>`};
     const tile=(cls,lb,n,qlb,q)=>`<div class="tile ${cls}"><div class="lb">${lb}</div><div class="nm">${esc(n)}</div>${meter(n)}<div class="qt"><small>${qlb}</small>${esc(q)}</div></div>`;
     const same=st.high===st.low;
     $('rSum').innerHTML=`지금 <b>${esc(st.high)}</b>에서는 AI와 함께하는 방식이 잘 맞${same?'아요.':`고, <b>${esc(st.low)}</b>에서는 아쉬움이 있어요.`} 앞으로는 <b class="f">${esc(st.top)}</b>에 더 집중해 보려고 해요.`;
@@ -260,7 +257,6 @@ function mountWorkbook(el,opts){
 
   A.forEach((_,i)=>{
     $('r'+i).addEventListener('input',e=>{st.scores[i]=+e.target.value;$('e2').textContent='';touch();refresh()});
-    $('n'+i).addEventListener('change',e=>{st.scores[i]=e.target.checked?'na':null;touch();refresh()});
     $('p'+i).addEventListener('change',e=>{const n=A[i][0];
       if(e.target.checked){if(st.mean.length>=3){e.target.checked=false;$('e6').textContent='의미 있는 영역은 최대 3개까지 고를 수 있어요.';return}st.mean.push(n)}
       else st.mean=st.mean.filter(x=>x!==n);
