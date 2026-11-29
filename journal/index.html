@@ -166,7 +166,7 @@ async function open(nick,pin){
     lw=null;lwView=null;lwDraft=null;await loadLW();
     if(new URLSearchParams(location.search).get('page')==='workshop'&&wsPage().open){go('workshop');return data}
     const q=Number(new URLSearchParams(location.search).get('week'));
-    const target=PAGES.find(p=>p.week===q&&p.open)||PAGES.filter(p=>p.week&&p.open).pop();
+    const target=PAGES.find(p=>p.week===q&&p.open); // 첫 화면은 홈 (교수자 11/29). ?week=N 링크만 그 주차로
     go(target?target.id:'home');
   }
   return data;
