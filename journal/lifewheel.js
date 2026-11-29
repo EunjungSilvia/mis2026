@@ -1,10 +1,10 @@
 // 13주차 AX 라이프휠 — 학생 워크북(journal/)과 교수자 화면(lifewheel-admin/)이 함께 쓰는 코드
 // 화면 문구는 기준 화면(lifewheel_test_reference.html, 2026-11-29)과 같게 둔다. 문구를 바꾸려면 교수자에게 먼저 묻는다.
 (function(){
-// [화면 이름, 예시, 휠 라벨(비면 화면 이름), 정의] — 순서 고정
-const A=[['학습','수업, 과제, 시험 준비, 혼자 하는 발표','','학점이 걸린 공부'],['진로·취업 준비','진로 탐색, 채용 정보, 자기소개서·면접 준비','진로·취업','앞으로의 방향을 찾고 준비하는 일'],['일·활동','아르바이트, 인턴, 동아리·학생회 운영','','직접 맡아서 해 본 일'],['협업','조별 과제, 팀 프로젝트의 역할 나누기·회의·의견 맞추기','','다른 사람과 함께 하나의 결과를 만드는 과정'],['창작','개인 글, 디자인, 영상, SNS 콘텐츠','','과제가 아닌, 내가 원해서 만드는 표현물'],['관계·소통','친구·가족에게 보내는 메시지, 부탁·사과·축하 글, 관계 고민','','사람과의 관계와 대화'],['일상','생활 정보, 쇼핑, 여행, 건강, 돈 관리','','하루하루의 생활을 챙기는 일'],['자기계발','외국어, 자격증, 관심 분야 공부, 취미','','학점과 상관없이 스스로 하는 공부와 취미']];
+// [화면 이름, 예시, 휠 라벨(비면 화면 이름), 정의] — 순서 고정. 슈퍼의 생애 역할(Super, 1980)을 바탕으로 재구성한 7개 영역 (교수자 11/29, 지시서 v1.8)
+const A=[['배움','수업·과제·시험, 외국어·자격증, 관심 분야 공부','','새로 배우고 익히는 일 (학교 공부든 스스로 하는 공부든)'],['진로 준비','진로 탐색, 채용 정보, 자기소개서·포트폴리오, 면접','','앞으로의 진로를 찾고 지원을 준비하는 일'],['일','아르바이트, 인턴, 맡은 프로젝트','','맡아서 책임지고 하는 일'],['관계','가족·친구에게 보내는 메시지, 부탁·사과·축하 글, 관계 고민','','사람과의 관계와 대화'],['생활','생활 정보, 쇼핑, 돈 관리, 건강, 집안일','','하루하루의 생활을 꾸리고 챙기는 일'],['여가','취미, 여행, 운동, 게임, 볼거리·읽을거리, SNS','','즐기려고 하는 일'],['참여','동아리·학생회 운영, 봉사, 사회 이슈 이해','','공동체와 사회에 참여하는 일']];
 // 저장 코드 (화면 이름과 같은 순서)
-const CODES=['study','career','work','collab','create','comm','daily','self'];
+const CODES=['study','career','work','comm','daily','hobby','civic'];
 const NAMES=A.map(a=>a[0]);
 const nameOf=c=>{const i=CODES.indexOf(c);return i>=0?NAMES[i]:''};
 const codeOf=n=>{const i=NAMES.indexOf(n);return i>=0?CODES[i]:null};
@@ -99,8 +99,8 @@ const CSS=`
 function injectCSS(){if(document.getElementById('lw-style'))return;const s=document.createElement('style');s.id='lw-style';s.textContent=CSS;document.head.appendChild(s)}
 
 // ---------- 휠 (칸 채우기). scores: 영역 순서 배열, 값은 0~10 / 'na' / null ----------
-const CX=200,CY=200,R=120;
-const pt=(i,r)=>{const a=(-90+45*i)*Math.PI/180;return[CX+r*Math.cos(a),CY+r*Math.sin(a)]};
+const CX=200,CY=200,R=120,STEP=360/A.length;
+const pt=(i,r)=>{const a=(-90+STEP*i)*Math.PI/180;return[CX+r*Math.cos(a),CY+r*Math.sin(a)]};
 function radar(svg,scores,o={}){
   const wedge=(i,r)=>{const[a1,b1]=pt(i-.5,r),[a2,b2]=pt(i+.5,r);return `M${CX},${CY} L${a1},${b1} A${r},${r} 0 0 1 ${a2},${b2} Z`};
   let h='';
@@ -112,7 +112,7 @@ function radar(svg,scores,o={}){
   (o.mark||[]).forEach(n=>{const i=A.findIndex(a=>a[0]===n);if(i>=0){const[a1,b1]=pt(i-.5,R),[a2,b2]=pt(i+.5,R);h+=`<path d="M${CX},${CY} L${a1},${b1} A${R},${R} 0 0 1 ${a2},${b2} Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`}});
   if(o.overlay){const Q=o.overlay.map((v,i)=>typeof v==='number'?pt(i,R*v/10):null).filter(Boolean);
     if(Q.length>=2)h+=`<polygon points="${Q.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${COR}" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>`}
-  A.forEach(([n,,sh],i)=>{const[x,y]=pt(i,R+34),c=Math.cos((-90+45*i)*Math.PI/180),an=Math.abs(c)<.2?'middle':c>0?'start':'end';
+  A.forEach(([n,,sh],i)=>{const[x,y]=pt(i,R+34),c=Math.cos((-90+STEP*i)*Math.PI/180),an=Math.abs(c)<.2?'middle':c>0?'start':'end';
     const v=scores[i],star=o.star===n?'★ ':'';
     const sub=o.sub?o.sub(i):(v==='na'?'해당 없음':typeof v==='number'?String(v):'');
     const dy=Math.abs(c)<.2?(y<CY?-6:10):0;
@@ -130,7 +130,7 @@ function closedHTML(){injectCSS();return '<div class="lw">'+HEAD+'<section class
 // opts.record: DB 기록(없으면 null) / opts.draft: 같은 접속 중 저장 전 상태 / opts.save(payload) → {ok, updated_at, code}
 function mountWorkbook(el,opts){
   injectCSS();
-  const blank=()=>({scores:Array(8).fill(null),high:'',highWhy:'',low:'',lowWhy:'',mean:[],top:'',topAns:'',saved:''});
+  const blank=()=>({scores:Array(A.length).fill(null),high:'',highWhy:'',low:'',lowWhy:'',mean:[],top:'',topAns:'',saved:''});
   let st=blank(),dirty=false,editing=false;
   if(opts.draft){st=Object.assign(blank(),JSON.parse(JSON.stringify(opts.draft.st)));dirty=!!opts.draft.dirty;editing=!!opts.draft.editing}
   else if(opts.record){const r=opts.record;
@@ -165,7 +165,8 @@ function mountWorkbook(el,opts){
     <h2><span class="n">2</span>점수 매기기와 나의 AX 라이프휠</h2>
     <p class="q">이 영역에서 AI와 함께하는 지금 나의 방식에 얼마나 만족하나요?</p>
     <div class="guide"><p class="hint">'해당 없음'은 이 영역의 경험이 아예 없을 때만 고르세요. 지금은 쉬고 있거나 가끔 하는 활동이라도 경험이 있다면 점수를 매깁니다. AI를 쓰지 않은 영역도 점수를 매겨 주세요. AI 없이 하는 지금 방식이 만족스러우면 높게, 아쉬우면 낮게 주면 됩니다.</p>
-    <p class="hint">한 가지 일이 여러 영역에 걸치면, 그 일을 무엇을 위해 했는지로 고르세요.</p></div>
+    <p class="hint">한 가지 일이 여러 영역에 걸치면, 그 일을 무엇을 위해 했는지로 고르세요.</p>
+    <p class="hint">글·디자인·영상을 만드는 일은, 그 일을 한 영역에 매기세요.</p></div>
     <div class="split">
       <div>
         <div class="scale"><span>0 전혀 만족하지 않는다</span><span>10 매우 만족한다</span></div>
