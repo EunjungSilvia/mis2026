@@ -18,6 +18,7 @@ nav{width:215px;flex:none;padding:22px 14px 22px 18px}
 nav button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;background:none;padding:10px 10px;border-radius:10px;cursor:pointer;color:#3d4247;font-size:.95rem;margin-bottom:2px}
 nav button:hover:not(:disabled){background:var(--soft)}nav button.on{background:var(--soft);font-weight:800;color:var(--ink)}
 nav .ngroup{font-size:.78rem;font-weight:800;color:#6b6f73;letter-spacing:.02em;padding:16px 10px 4px;white-space:nowrap}nav button.sub{padding-left:24px}
+.journey{margin:18px 0 22px;max-width:560px}.journey .jk{font-size:.78rem;font-weight:800;color:#6b6f73;letter-spacing:.02em;margin-bottom:8px}.journey ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:12px}.journey li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;position:relative}.journey li+li:before{content:'↓';position:absolute;left:50%;top:-6px;transform:translate(-50%,-50%);color:#9aa0a5;font-size:.8rem;line-height:1}.journey .jw{font-size:.76rem;color:var(--muted);margin-bottom:4px}.journey .jt{font-size:.95rem;font-weight:700;line-height:1.45}
 .hgroup{font-size:1.02rem;margin:24px 0 2px}.hgroup+.d{color:var(--muted);font-size:.88rem;margin:0 0 10px}.box.row.sub{margin-left:18px}
 nav button:disabled{color:#a9adb1;cursor:default}nav .tag{font-size:.72rem;color:#9aa0a5;white-space:nowrap;margin-left:6px}nav .done{font-size:.72rem;color:#2f9e63;font-weight:700}
 .content{flex:1;padding:24px 28px 60px;min-width:0}
@@ -141,7 +142,7 @@ const PAGES=[
   {id:'home',label:'홈',open:true},
   ...WEEKS.map(w=>({id:'w'+w.week,label:w.week+'주차 기록',open:w.open,week:w.week})),
   // 13주차 워크숍: 제목 아래 하위 메뉴 셋 (교수자 11/29, 지시서 v1.5)
-  {id:'ws-head',label:'13주차 워크숍',group:true,desc:'세 주차의 기록을 다시 꺼내 자신의 관점으로 정리합니다.'},
+  {id:'ws-head',label:'13주차 워크숍',group:true,desc:''},
   {id:'workshop',label:'AX 라이프휠',sub:true,open:false,desc:'내 삶의 여러 영역에서 AI와 함께하는 지금의 방식을 한눈에 보는 그림입니다.'}, // 공개 스위치(lifewheel_open)가 켜지거나 테스트 학생이면 loadLW()가 연다
   {id:'strength',label:'강점카드',sub:true,open:false,desc:''},
   {id:'canvas',label:'AX 캔버스',sub:true,open:false,desc:'내가 선택한 내용으로 최종 결과물을 구성합니다.'}
@@ -231,7 +232,7 @@ $('linkBtn').onclick=async()=>{
 };
 
 function renderNav(){
-  $('nav').innerHTML=PAGES.map(p=>p.group?'<div class="ngroup">'+esc(p.label)+'</div>':'<button data-p="'+p.id+'"'+(p.id===page||p.sub?' class="'+[p.id===page?'on':'',p.sub?'sub':''].join(' ').trim()+'"':'')+(p.open?'':' disabled')+'><span>'+esc(p.label)+'</span>'+(!p.open?'<span class="tag">준비 중</span>':((p.week&&hasContent(p.week))||(p.id==='workshop'&&lwDone())?'<span class="done">✓</span>':''))+'</button>').join('');
+  $('nav').innerHTML=visiblePages().map(p=>p.group?'<div class="ngroup">'+esc(p.label)+(wsAnyOpen()?'':' <span class="tag">준비 중</span>')+'</div>':'<button data-p="'+p.id+'"'+(p.id===page||p.sub?' class="'+[p.id===page?'on':'',p.sub?'sub':''].join(' ').trim()+'"':'')+(p.open?'':' disabled')+'><span>'+esc(p.label)+'</span>'+(!p.open?'<span class="tag">준비 중</span>':((p.week&&hasContent(p.week))||(p.id==='workshop'&&lwDone())?'<span class="done">✓</span>':''))+'</button>').join('');
   $('nav').querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>go(b.dataset.p));
 }
 async function go(id){
@@ -241,16 +242,14 @@ async function go(id){
   if(id==='home')renderHome();else if(id==='workshop')renderWorkshop();else if(p.week)renderWeek(p.week);
   window.scrollTo(0,0);
 }
+// 13주차 하위 활동은 열린 것만 보인다 (교수자 11/29: 워크숍 활동 구성이 미리 드러나지 않게)
+function wsAnyOpen(){return PAGES.some(p=>p.sub&&p.open)}
+function visiblePages(){return PAGES.filter(p=>!p.sub||p.open)}
+// MIS 여정: 13주차 워크숍 진행 페이지의 흐름과 같은 문구 (교수자 11/29)
+const JOURNEY='<div class="journey"><div class="jk">MIS 여정 · 10주차에서 13주차까지</div><ol>'+[['10주차 · 미션 1','관심 분야의 일을 살펴봤다'],['11주차 · 미션 2','AI와 함께 일하는 방식을 들여다봤다'],['12주차 · 미션 3','AI를 활용하는 나의 감독 방식을 탐색했다'],['13주차 · 워크숍','삶의 어떤 영역에서 AI를 활용할지 정한다']].map(([w,t])=>'<li><div class="jw">'+w+'</div><div class="jt">'+t+'</div></li>').join('')+'</ol></div>';
 function renderHome(){
-  const rows=PAGES.filter(p=>p.id!=='home').map(p=>{
-    if(p.group)return '<h2 class="hgroup">'+esc(p.label)+'</h2><p class="d">'+esc(p.desc)+'</p>';
-    const done=p.week?hasContent(p.week):p.id==='workshop'&&lwDone();
-    const desc=p.week?(WEEKS.find(w=>w.week===p.week).title.replace(/^\d+주차 · /,'')):p.desc;
-    const right=!p.open?'<span class="pill">준비 중</span>':(done?'<span class="pill" style="background:#e6f3ea;color:#24704a">작성함</span>':'<span class="pill">작성 전</span>');
-    return '<div class="box row'+(p.sub?' sub':'')+(p.open?'':' locked')+'" data-p="'+p.id+'"><div><div class="t">'+esc(p.label)+'</div>'+(desc?'<div class="d">'+esc(desc)+'</div>':'')+'</div>'+right+'</div>';
-  }).join('');
-  $('content').innerHTML='<h1>'+esc(profile.full_name)+'님의 학습기록</h1><p class="lead">10~12주차 AI 미니 미션을 마칠 때마다 이곳에 기록을 남깁니다. 쌓인 기록은 13주차 워크숍에서 다시 꺼내 AX 캔버스로 정리합니다.</p><div style="margin-bottom:14px"><button class="btn-ghost" id="pdfAll">작성한 기록 전체 PDF로 저장</button></div>'+rows;
-  $('content').querySelectorAll('.box.row:not(.locked)').forEach(b=>b.onclick=()=>go(b.dataset.p));
+  // 홈은 공간 안내만 (교수자 11/29: 주차 기록·워크숍 목록은 왼쪽 메뉴로 충분)
+  $('content').innerHTML='<h1>My AX Workspace</h1><p class="lead">10주차부터 13주차까지 AI 전환을 주제로 이어지는 수업 활동을 하는 나의 공간입니다. 주차별 기록과 워크숍 활동은 메뉴에서 열 수 있고, 열리지 않은 활동은 수업 시간에 차례로 열립니다. 작성한 내용은 언제든 다시 들어와 수정할 수 있습니다.</p>'+JOURNEY+'<div style="margin-bottom:14px"><button class="btn-ghost" id="pdfAll">작성한 기록 전체 PDF로 저장</button></div>';
   setState('ok','');
 }
 // ---------- 13주차 워크숍: AX 라이프휠 ----------
