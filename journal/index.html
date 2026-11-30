@@ -129,6 +129,7 @@ table.sheet{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom
 <script src="weeks.js"></script>
 <script src="lifewheel.js?v=20261129n"></script>
 <script src="strengthcard.js?v=20261201b"></script>
+<script src="axcanvas.js?v=20261201a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
@@ -138,6 +139,7 @@ const $=id=>document.getElementById(id);
 const status=$('saveStatus'),label=$('saveText');
 let cred=null, profile=null, journals={}, page='home', week=null, timer=null, saving=false, dirty=false, rev=0;
 let lw=null, lwView=null, lwDraft=null; // 13주차 AX 라이프휠: 서버 상태, 열린 워크북, 저장 전 상태
+let cv=null, cvView=null, cvDraft=null; // 13주차 AX 캔버스: 서버 상태(라이프휠·강점카드 기록 포함), 열린 화면, 작성 중 상태
 let sc=null, scView=null, scDraft=null; // 13주차 강점카드: 서버 상태(라이프휠 기록 포함), 열린 화면, 저장 전 상태
 
 const PAGES=[
@@ -147,7 +149,7 @@ const PAGES=[
   {id:'ws-head',label:'13주차 워크숍',group:true,desc:''},
   {id:'workshop',label:'AX 라이프휠',sub:true,open:false,desc:'내 삶의 여러 영역에서 AI와 함께하는 지금의 방식을 한눈에 보는 그림입니다.'}, // 공개 스위치(lifewheel_open)가 켜지거나 테스트 학생이면 loadLW()가 연다
   {id:'strength',label:'강점카드',sub:true,open:false,desc:''}, // 공개 스위치(strengthcard_open)가 켜지거나 테스트 학생이면 loadSC()가 연다
-  {id:'canvas',label:'AX 캔버스',sub:true,open:false,desc:'내가 선택한 내용으로 최종 결과물을 구성합니다.'}
+  {id:'canvas',label:'AX 캔버스',sub:true,open:false,desc:'내가 선택한 내용으로 최종 결과물을 구성합니다.'} // 공개 스위치(axcanvas_open)가 켜지거나 테스트 학생이면 loadCV()가 연다
 ];
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -165,7 +167,7 @@ async function open(nick,pin){
     $('whoName').textContent=profile.full_name;
     $('whoMeta').textContent='학번 '+profile.student_number+' · '+(profile.section_code||'')+'분반';
     show('workspace');setState('ok','');
-    lw=null;lwView=null;lwDraft=null;sc=null;scView=null;scDraft=null;await Promise.all([loadLW(),loadSC()]);
+    lw=null;lwView=null;lwDraft=null;sc=null;scView=null;scDraft=null;cv=null;cvView=null;cvDraft=null;await Promise.all([loadLW(),loadSC(),loadCV()]);
     const qp=PAGES.find(p=>p.sub&&p.id===new URLSearchParams(location.search).get('page'));
     if(qp&&qp.open){go(qp.id);return data}
     const q=Number(new URLSearchParams(location.search).get('week'));
@@ -235,15 +237,16 @@ $('linkBtn').onclick=async()=>{
 };
 
 function renderNav(){
-  $('nav').innerHTML=visiblePages().map(p=>p.group?'<div class="ngroup">'+esc(p.label)+(wsAnyOpen()?'':' <span class="tag">준비 중</span>')+'</div>':'<button data-p="'+p.id+'"'+(p.id===page||p.sub?' class="'+[p.id===page?'on':'',p.sub?'sub':''].join(' ').trim()+'"':'')+(p.open?'':' disabled')+'><span>'+esc(p.label)+'</span>'+(!p.open?'<span class="tag">준비 중</span>':((p.week&&hasContent(p.week))||(p.id==='workshop'&&lwDone())||(p.id==='strength'&&scDone())?'<span class="done">✓</span>':''))+'</button>').join('');
+  $('nav').innerHTML=visiblePages().map(p=>p.group?'<div class="ngroup">'+esc(p.label)+(wsAnyOpen()?'':' <span class="tag">준비 중</span>')+'</div>':'<button data-p="'+p.id+'"'+(p.id===page||p.sub?' class="'+[p.id===page?'on':'',p.sub?'sub':''].join(' ').trim()+'"':'')+(p.open?'':' disabled')+'><span>'+esc(p.label)+'</span>'+(!p.open?'<span class="tag">준비 중</span>':((p.week&&hasContent(p.week))||(p.id==='workshop'&&lwDone())||(p.id==='strength'&&scDone())||(p.id==='canvas'&&cvDone())?'<span class="done">✓</span>':''))+'</button>').join('');
   $('nav').querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>go(b.dataset.p));
 }
 async function go(id){
   await flush();
   if(page==='workshop'&&lwView)lwDraft=lwView.draft();lwView=null;
   if(page==='strength'&&scView)scDraft=scView.draft();scView=null;
+  if(page==='canvas'&&cvView){await cvView.flush();cvDraft=cvView.draft()}cvView=null;
   page=id;const p=PAGES.find(x=>x.id===id);week=p.week||null;renderNav();
-  if(id==='home')renderHome();else if(id==='workshop')renderWorkshop();else if(id==='strength')renderStrength();else if(p.week)renderWeek(p.week);
+  if(id==='home')renderHome();else if(id==='workshop')renderWorkshop();else if(id==='strength')renderStrength();else if(id==='canvas')renderCanvas();else if(p.week)renderWeek(p.week);
   window.scrollTo(0,0);
 }
 // 13주차 하위 활동은 열린 것만 보인다 (교수자 11/29: 워크숍 활동 구성이 미리 드러나지 않게)
@@ -311,6 +314,35 @@ async function renderStrength(){
     onClosed:()=>{sc.open=false;scView=null;scDraft=null;c.innerHTML=window.STRENGTHCARD.closedHTML();renderNav()}
   });
   scDraft=null;
+}
+// ---------- 13주차 워크숍: AX 캔버스 ----------
+function cvDone(){return !!(cv&&cv.ok&&cv.open&&cv.record&&String(cv.record.v||'').trim())}
+function cvPage(){return PAGES.find(p=>p.id==='canvas')}
+async function loadCV(){
+  if(!cred)return;
+  try{const {data,error}=await db.rpc('axcanvas_open',{p_nickname:cred.nick,p_pin:cred.pin});cv=(error||!data)?{ok:false,code:'error'}:data}
+  catch(e){cv={ok:false,code:'error'}}
+  if(cv.ok)cvPage().open=!!cv.open;
+}
+async function renderCanvas(){
+  const c=$('content');c.innerHTML='<p class="lead">불러오는 중…</p>';setState('ok','');
+  await loadCV();
+  if(page!=='canvas')return;
+  renderNav();
+  if(!cv||!cv.ok){c.innerHTML='<p class="notice error">연결 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.</p>';return}
+  if(!cv.open){cvDraft=null;go('home');return}
+  const AX=window.AXCANVAS;
+  cvView=AX.mount(c,{
+    student:AX.makeStudent(profile,cv.lifewheel,cv.strengthcard),record:cv.record,draft:cvDraft,
+    save:async data=>{
+      const {data:r,error}=await db.rpc('axcanvas_save',{p_nickname:cred.nick,p_pin:cred.pin,p_data:data});
+      if(error||!r)return {ok:false,code:'error'};
+      return r;
+    },
+    onSaved:(data,r)=>{cv.record=Object.assign({},data,{updated_at:r.updated_at});renderNav()},
+    onClosed:()=>{cv.open=false;cvView=null;cvDraft=null;c.innerHTML=AX.closedHTML();renderNav()}
+  });
+  cvDraft=null;
 }
 function cell(key,val,tall){return '<textarea class="cellin'+(tall?' tall':'')+'" id="f_'+key+'" data-key="'+key+'" rows="1">'+esc(val)+'</textarea>'}
 function lbl(f){return esc(f.label)+(f.hint?'<small>'+esc(f.hint)+'</small>':'')}
@@ -391,8 +423,8 @@ async function save(){
   renderNav();
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)flush()});
-window.addEventListener('beforeunload',e=>{if(dirty||saving||(lwView&&lwView.isDirty())||(scView&&scView.isDirty())){e.preventDefault();e.returnValue=''}});
-$('logout').onclick=async()=>{await flush();if(dirty){setState('error','저장되지 않은 내용이 있어요');return}cred=null;profile=null;journals={};lw=null;wsPage().open=false;lwView=null;lwDraft=null;sc=null;scPage().open=false;scView=null;scDraft=null;page='home';try{sessionStorage.removeItem(SKEY)}catch(e){}$('pin').value='';show('login')};
+window.addEventListener('beforeunload',e=>{if(dirty||saving||(lwView&&lwView.isDirty())||(scView&&scView.isDirty())||(cvView&&cvView.isDirty())){e.preventDefault();e.returnValue=''}});
+$('logout').onclick=async()=>{await flush();if(cvView)await cvView.flush();if(dirty){setState('error','저장되지 않은 내용이 있어요');return}cred=null;profile=null;journals={};lw=null;wsPage().open=false;lwView=null;lwDraft=null;sc=null;scPage().open=false;scView=null;scDraft=null;cv=null;cvPage().open=false;cvView=null;cvDraft=null;page='home';try{sessionStorage.removeItem(SKEY)}catch(e){}$('pin').value='';show('login')};
 
 (async()=>{try{const c=JSON.parse(sessionStorage.getItem(SKEY)||'null');if(c&&c.nick&&c.pin){const r=await open(c.nick,c.pin);if(r.ok)return}}catch(e){}
   try{$('nick').value=localStorage.getItem('mis2026_site_nickname')||''}catch(e){}show('login')})();
