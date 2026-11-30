@@ -112,7 +112,6 @@ const CSS=`
 .skc .status{color:var(--sub);font-size:14px}
 .skc .qb2{font-size:17px;font-weight:600;margin:18px 0 4px;line-height:1.45}
 .skc .lst{font-weight:600}.skc .sub2{font-size:13px;color:var(--sub);font-weight:400}
-.skc .note2{background:var(--bg);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--sub);margin-top:12px}
 .skc [hidden]{display:none!important}
 `;
 function injectCSS(){if(document.getElementById('skc-style'))return;const s=document.createElement('style');s.id='skc-style';s.textContent=CSS;document.head.appendChild(s)}
@@ -229,8 +228,7 @@ function mount(el,opts){
     ${st.tg.trim()?`<div class="meaning" style="background:var(--corf);margin:12px 0 8px"><span class="hint">${FOCUS}에서 이 강점이 발휘되면</span><div>${esc(st.tg)}</div></div>`:''}
     <div class="part">${e[5]?`<div class="errbox">${e[5]}</div>`:''}<p class="qb2">이렇게 모아 놓고 보니, 어떤 생각이나 느낌이 드나요?</p>
     <p class="hint">새롭게 알게 된 것이나 마음에 남는 것을 자유롭게 써 보세요.</p>
-    <textarea id="skc-rf" data-f="rf" style="min-height:110px">${esc(st.rf)}</textarea>
-    <p class="note2">작성한 뒤에는 교수자가 몇 분께 이야기를 청할 수 있어요.</p></div>
+    <textarea id="skc-rf" data-f="rf" style="min-height:110px">${esc(st.rf)}</textarea></div>
     <p>저장한 내용은 언제든 수정할 수 있어요.</p>
     <div class="actions"><button class="main" data-act="save"${busy?' disabled':''}>저장하기</button><span class="status" role="status" aria-live="polite">${esc(ui.status||(st.saved?'마지막 저장: '+st.saved:''))}</span></div>
     ${pager(4,null)}</section>`}
