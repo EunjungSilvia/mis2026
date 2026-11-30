@@ -53,7 +53,7 @@ const CSS=`
 .axc{container-type:inline-size}
 .axc .chips{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.axc .ct{font-weight:700;font-size:15px;margin-bottom:6px}.axc .cr{margin:8px 0}.axc .cl{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}.axc .chip{display:inline-block;margin:0 6px 6px 0;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700}.axc .chip.on{background:var(--navy);color:#fff}.axc .chip.off{border:1px solid var(--line);color:var(--ink);font-weight:500}.axc .chip.more{border:1.5px dashed var(--coral);color:#B4462C}
 .axc .leadin{background:var(--soft);border-radius:12px;padding:14px 16px;margin-bottom:8px;font-size:16px;line-height:1.8}.axc .leadin b{color:var(--ink)}
-.axc .story p{margin:0 0 12px;font-size:16px;line-height:1.8;color:inherit}.axc .story p.lead{font-size:17px}.axc .quote{color:#1F4E8C}
+.axc .story p{margin:0 0 12px;font-size:16px;line-height:1.8;color:inherit}.axc .story p.lead{font-size:16px}.axc .quote{color:#173F75;background:#E3EEFC;font-weight:500;border-radius:4px;padding:2px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .axc textarea::placeholder{color:var(--sub);opacity:.75}
 .axc textarea:focus::placeholder{color:transparent}
 .axc .ideas{margin:2px 0 6px;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:14px}
@@ -86,29 +86,42 @@ function patterns(s){
   k.push(ai&&pp?'강점: 양쪽':ai?'강점: AI와 일하는 나만':'강점: 함께 배우는 나만');
   if(same)k.push('잘되는 영역 = 집중 영역');else k.push(s.hs.some(x=>s.fs.includes(x))?'옮겨 쓰기: 겹침':'옮겨 쓰기: 안 겹침');
   if(s.more.length)k.push('더 써 볼 강점 있음');
+  if(!ok(s.wish)||!ok(s.change)||!ok(s.reflect))k.push('뜻 없는 답 있음');
   return k.map(x=>({k:x}));
 }
+// 뜻 있는 답이면 true (출발점읽기 v0.9 4.6). 뜻 없는 답은 화면에서 인용하지 않을 뿐, 저장값은 그대로 둔다.
+const ok=t=>{const x=String(t||'').trim();return (x.match(/[가-힣A-Za-z]/g)||[]).length>=2&&!/^(없음|없다|없어요|모름|모르겠(다|음|어요)|x)[.!]?$/i.test(x)};
+// 출발점 글 네 문단 — 출발점글 사이트수정지시서 v1 5절 기준 코드 그대로
 function reading(s){
   const nm=esc(s.name)+' 님',F='<span class="hk">'+esc(s.focus)+'</span>',H='<span class="hk">'+esc(s.high)+'</span>';
   const K=x=>'<b class="hs">'+esc(x)+'</b>',KS=a=>a.map(K).join(', '),Q=t=>'<span class="quote">“'+esc(t)+'”</span>';
   const eun=w=>bat(w)?'은':'는',eul=w=>bat(w)?'을':'를',iga=w=>bat(w)?'이':'가';
   let h=0;for(const ch of String(s.no)+s.name)h=(h*31+ch.charCodeAt(0))%9973;
   const pick=(arr,salt)=>arr[(h+salt*7)%arr.length];
-  const ai=s.fs.some(x=>AIK.includes(x)),pp=s.fs.some(x=>PPK.includes(x)),same=s.high===s.focus,sc=score(s,s.focus),P=[];
+  const same=s.high===s.focus,sc=score(s,s.focus),P=[];
   const ways=s.fs.map(x=>TRAIT[x]+' 방식').join(', ');
-  P.push(nm+'은 이번에 집중하고 싶은 영역으로 '+F+eul(s.focus)+' 골랐어요. '+(sc==null?'':'지금 만족도는 '+sc+'점이에요. ')+pick(['이렇게 달라지기를 바랐지요. ','바라는 모습은 이랬어요. '],1)+Q(s.wish));
-  P.push(pick(['그리고 '+KS(s.fs)+iga(s.fs[s.fs.length-1])+' '+F+'에서 발휘되면 이렇게 달라질 것 같다고 했어요. ',KS(s.fs)+iga(s.fs[s.fs.length-1])+' '+F+'에서 발휘된다면 어떨지도 적었어요. '],2)+Q(s.change)+' 이 장면에서는 '+esc(ways)+pick([(s.fs.length>1?'이 함께 쓰일 수 있어요.':'이 쓰일 수 있어요.'),(s.fs.length>1?'을 함께 써 볼 수 있어요.':'을 써 볼 수 있어요.')],3));
+  // 문단 1
+  P.push(nm+'은 이번에 집중하고 싶은 영역으로 '+F+eul(s.focus)+' 골랐어요. '+(sc==null?'':'지금 만족도는 '+sc+'점이에요.')
+    +(ok(s.wish)?' '+pick(['이 영역에서 AI와 함께하는 방식이 어떻게 달라지면 좋을지 이렇게 적었어요. ','어떻게 달라지면 만족도가 올라갈지도 적었지요. '],1)+Q(s.wish):''));
+  // 문단 2
+  if(!ok(s.change))P.push(F+'에서 활용할 강점으로 '+KS(s.fs)+eul(s.fs[s.fs.length-1])+' 골랐어요. '+esc(ways)+(s.fs.length>1?'이 함께 쓰일 수 있어요.':'이 쓰일 수 있어요.'));
+  else P.push(pick(['그리고 '+KS(s.fs)+iga(s.fs[s.fs.length-1])+' '+F+'에서 발휘되면 이렇게 달라질 것 같다고 했어요. ',KS(s.fs)+iga(s.fs[s.fs.length-1])+' '+F+'에서 발휘된다면 어떨지도 적었어요. '],2)
+    +Q(s.change)+' 여기에는 '+esc(ways)+pick([(s.fs.length>1?'이 함께 쓰일 수 있어요.':'이 쓰일 수 있어요.'),(s.fs.length>1?'을 함께 써 볼 수 있어요.':'을 써 볼 수 있어요.')],3));
+  // 문단 3
   {let p3;const ov=s.hs.filter(x=>s.fs.includes(x)),rest=s.hs.filter(x=>!s.fs.includes(x));
-   if(same)p3=F+eun(s.focus)+' 지금 가장 만족하는 영역이기도 해요. 그곳에서 쓰는 '+KS(s.hs)+eul(s.hs[s.hs.length-1])+' 그대로 이어서 쓸 수 있어요.';
+   const add=s.fs.filter(x=>!s.hs.includes(x));
+   if(same)p3=F+eun(s.focus)+' 지금 가장 만족하는 영역이기도 해요. 이 영역에서 지금 '+KS(s.hs)+eul(s.hs[s.hs.length-1])+' 쓰고 있다고 했어요.'
+     +(add.length?' '+KS(add)+eun(add[add.length-1])+' 여기에 더해 보려고 고른 강점이에요.':' 지금 쓰는 방식을 그대로 이어서 키워 갈 수 있어요.');
    else if(ov.length)p3=H+'에서도 '+KS(ov)+eul(ov[ov.length-1])+' 쓰고 있다고 했어요. 이미 쓰고 있는 방식에서 출발할 수 있어요.'+(rest.length?' '+KS(rest)+'도 함께 가져가 볼 수 있어요.':'');
    else p3=H+'에서는 '+KS(s.hs)+eul(s.hs[s.hs.length-1])+' 쓰고 있다고 했어요. '+pick(['그 방식도 '+F+'에 가져가 볼 수 있어요.',F+'에서도 그 방식을 꺼내 써 볼 수 있어요.'],6);
    P.push(p3);}
+  // 문단 4
   {const k0=s.fs[0],o=(STR.ai[k0]||STR.pp[k0]).o;
    let p4=pick(['어떤 강점이든 지나치면 걸림돌이 될 수 있어요. ','강점도 지나치게 쓰면 걸림돌이 될 수 있어요. '],7)+K(k0)+eul(k0)+' 과용하면 '+esc(o);
-   if(s.more.length)p4+=' '+KS(s.more)+eun(s.more[s.more.length-1])+pick([' 더 활용해 보고 싶다고 고른 강점이에요.',' 이번에 새로 꺼내 보고 싶은 강점이에요.'],8);
-   if(s.reflect)p4+=' '+pick(['그리고 스스로 이렇게 알아차렸어요. ','스스로 알아차린 것도 있었지요. '],9)+Q(s.reflect);
+   if(s.more.length)p4+=' '+KS(s.more)+eun(s.more[s.more.length-1])+(s.more.some(x=>s.hs.includes(x))?' 더 활용해 보고 싶다고 고른 강점이에요.':pick([' 더 활용해 보고 싶다고 고른 강점이에요.',' 이번에 새로 꺼내 보고 싶은 강점이에요.'],8));
+   if(ok(s.reflect))p4+=' '+pick(['강점을 모아 놓고 보니 이런 생각이 들었다고 했어요. ','모아 놓은 강점을 보고는 이렇게 적었어요. '],9)+Q(s.reflect);
    P.push(p4);}
-  return P;
+  return P;   // 문단 네 개. 첫 문단도 본문과 같은 크기로 표시
 }
 function wheel(s){
   const R=80,cx=130,cy=120,pt=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)].map(n=>n.toFixed(2));
@@ -127,7 +140,7 @@ function chips(s){
   return '<div class="chips"><div class="ct">나의 강점</div>'+
   '<div class="cr"><span class="cl">'+esc(s.focus)+'에서 활용할 강점</span>'+c(s.fs,'on')+'</div>'+
   (s.more.length?'<div class="cr"><span class="cl">더 써 보고 싶은 강점</span>'+c(s.more,'more')+'</div>':'')+
-  (s.high!==s.focus?'<div class="cr"><span class="cl">'+esc(s.high)+'에서 쓰고 있는 강점</span>'+c(s.hs,'off')+'</div>':'')+'</div>';
+  '<div class="cr"><span class="cl">'+esc(s.high)+(s.high===s.focus?'에서 지금 쓰고 있는 강점':'에서 쓰고 있는 강점')+'</span>'+c(s.hs,'off')+'</div>'+'</div>';
 }
 function startCard(s){
   const sc=score(s,s.focus);
@@ -203,8 +216,12 @@ function mount(el,opts){
     if(step===0)body=startCard(s);
     const nm=esc(s.name)+' 님',Fh='<span class="hk">'+esc(s.focus)+'</span>',Q=t=>'<span class="quote">“'+esc(t)+'”</span>',KS=a=>a.map(x=>'<b>'+esc(x)+'</b>').join(', '),iga=w=>bat(w)?'이':'가',eun=w=>bat(w)?'은':'는';
     const lead=t=>'<div class="leadin">'+t+'</div>';
-    if(step===1)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">관심 있는 일</h2>'+lead(nm+eun('님')+' '+Fh+'에서 AI와 함께하는 방식이 이렇게 달라지기를 바라고 있어요. '+Q(s.wish)+'<br>그 바람에서 출발해 볼까요?')+'<p class="q">'+Fh+'에서 AI와 함께 더 탐색해 보고 싶은 일이나 문제는 무엇인가요?</p>'+ta('a1',d,'관심 있는 일')+'</section>';
-    if(step===2)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">원하는 변화와 배움</h2>'+lead(nm+'의 강점 '+KS(s.fs)+iga(s.fs[s.fs.length-1])+' '+Fh+'에서 제대로 발휘되면, 이런 모습이 될 거라고 했어요. '+Q(s.change)+(d.a1.trim()?'<br>그리고 더 탐색해 보고 싶은 일로 이것을 골랐지요. '+Q(d.a1):''))+'<p class="q">그 변화에 다가가기 위해, 어떤 목표를 세우고 무엇을 배워 볼까요?</p>'+ta('a2',d,'원하는 목표','내 힘으로 해낼 수 있는 결과를, 기한이나 숫자와 함께 써 보세요.',PH.a2)+ta('a3',d,'목표에 다가가기 위해 배울 것','',PH.a3)+'</section>';
+    if(step===1)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">관심 있는 일</h2>'+lead(ok(s.wish)
+      ? nm+'은 '+Fh+'에서 AI와 함께하는 방식이 어떻게 달라지면 좋을지 이렇게 적었어요. '+Q(s.wish)+'<br>여기에서 출발해 볼까요?'
+      : nm+'은 더 집중하고 싶은 영역으로 '+Fh+(bat(s.focus)?'을':'를')+' 골랐어요.<br>여기에서 출발해 볼까요?')+'<p class="q">'+Fh+'에서 AI와 함께 더 탐색해 보고 싶은 일이나 문제는 무엇인가요?</p>'+ta('a1',d,'관심 있는 일')+'</section>';
+    if(step===2)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">원하는 변화와 배움</h2>'+lead((ok(s.change)
+      ? nm+'의 강점 '+KS(s.fs)+iga(s.fs[s.fs.length-1])+' '+Fh+'에서 제대로 발휘되면, 이런 모습이 될 거라고 했어요. '+Q(s.change)
+      : nm+'은 '+Fh+'에서 활용할 강점으로 '+KS(s.fs)+(bat(s.fs[s.fs.length-1])?'을':'를')+' 골랐어요.')+(d.a1.trim()?'<br>그리고 더 탐색해 보고 싶은 일로 이것을 골랐지요. '+Q(d.a1):''))+'<p class="q">그 변화에 다가가기 위해, 어떤 목표를 세우고 무엇을 배워 볼까요?</p>'+ta('a2',d,'원하는 목표','내 힘으로 해낼 수 있는 결과를, 기한이나 숫자와 함께 써 보세요.',PH.a2)+ta('a3',d,'목표에 다가가기 위해 배울 것','',PH.a3)+'</section>';
     if(step===3)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">AI와 해볼 실험</h2>'+lead((d.a2.trim()?nm+'이 세운 목표는 이거예요. '+Q(d.a2)+'<br>':'')+(d.a3.trim()?'그러기 위해 이것을 배워 보려고 해요. '+Q(d.a3)+'<br>':'')+'이제 작게 시험해 볼 차례예요. '+KS(s.fs)+' 같은 '+nm+'의 강점이 쓰일 실험을 떠올려 보세요.')+'<p class="q">그 배움을 작은 실험으로 시험해 본다면?</p>'+ta('e1',d,'해볼 과업과 기한','기간을 정해 작게 시작해 보세요.',PH.e1,IDEAS)+ta('e2',d,'AI가 도울 일')+ta('e3',d,'내가 직접 판단할 일','이 실험에서 내 강점은 어디에서 쓰일까요?'+(aiS.length?' ('+esc(list(aiS))+')':''))+ta('e4',d,'결과를 함께 나눌 사람','누구와 어떻게 나눌까요?'+(ppS.length?' ('+esc(list(ppS))+')':''))+'</section>';
     if(step===4)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">나의 AX 비전</h2>'+lead('<b>'+nm+'은 '+KS(s.fs)+(bat(s.fs[s.fs.length-1])?'을':'를')+' 살려,</b> '+Fh+'에서 '+(d.a1.trim()?Q(d.a1)+'에 관심을 두고, ':'')+(d.e1.trim()?'이런 실험을 해 보기로 했지요. '+Q(d.e1):'작은 실험을 해 보기로 했지요.')+'<br>이 모든 것을 한 문장으로 모아 볼까요?')+'<p class="q">AI로 일이 바뀌는 시대에, 나는 어떤 기여를 하는 사람으로 성장하고 싶은가?</p>'+ta('v',d,'나의 AX 비전')+'</section>';
     if(step===5)body=finished(s,d,true);
@@ -227,5 +244,5 @@ function mount(el,opts){
   return {isDirty:()=>dirty||saving||!!timer,flush,draft:()=>({d:Object.assign({},d),step,dirty})};
 }
 
-window.AXCANVAS={AREAS,AIK,PPK,FIELDS,KEYS,esc,score,fmtS,patterns,reading,startCard,finished,makeStudent,canvasOf,injectCSS,closedHTML,mount};
+window.AXCANVAS={ok,AREAS,AIK,PPK,FIELDS,KEYS,esc,score,fmtS,patterns,reading,startCard,finished,makeStudent,canvasOf,injectCSS,closedHTML,mount};
 })();
