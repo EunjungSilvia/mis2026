@@ -89,7 +89,7 @@ function patterns(s){
   return k.map(x=>({k:x}));
 }
 function reading(s){
-  const nm=esc(s.name.slice(1))+' 님',F='<span class="hk">'+esc(s.focus)+'</span>',H='<span class="hk">'+esc(s.high)+'</span>';
+  const nm=esc(s.name)+' 님',F='<span class="hk">'+esc(s.focus)+'</span>',H='<span class="hk">'+esc(s.high)+'</span>';
   const K=x=>'<b class="hs">'+esc(x)+'</b>',KS=a=>a.map(K).join(', '),Q=t=>'<span class="quote">“'+esc(t)+'”</span>';
   const eun=w=>bat(w)?'은':'는',eul=w=>bat(w)?'을':'를',iga=w=>bat(w)?'이':'가';
   let h=0;for(const ch of String(s.no)+s.name)h=(h*31+ch.charCodeAt(0))%9973;
@@ -201,7 +201,7 @@ function mount(el,opts){
     const aiS=s.fs.filter(x=>AIK.includes(x)),ppS=s.fs.filter(x=>PPK.includes(x));
     let body='';
     if(step===0)body=startCard(s);
-    const nm=esc(s.name.slice(1))+' 님',Fh='<span class="hk">'+esc(s.focus)+'</span>',Q=t=>'<span class="quote">“'+esc(t)+'”</span>',KS=a=>a.map(x=>'<b>'+esc(x)+'</b>').join(', '),iga=w=>bat(w)?'이':'가',eun=w=>bat(w)?'은':'는';
+    const nm=esc(s.name)+' 님',Fh='<span class="hk">'+esc(s.focus)+'</span>',Q=t=>'<span class="quote">“'+esc(t)+'”</span>',KS=a=>a.map(x=>'<b>'+esc(x)+'</b>').join(', '),iga=w=>bat(w)?'이':'가',eun=w=>bat(w)?'은':'는';
     const lead=t=>'<div class="leadin">'+t+'</div>';
     if(step===1)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">관심 있는 일</h2>'+lead(nm+eun('님')+' '+Fh+'에서 AI와 함께하는 방식이 이렇게 달라지기를 바라고 있어요. '+Q(s.wish)+'<br>그 바람에서 출발해 볼까요?')+'<p class="q">'+Fh+'에서 AI와 함께 더 탐색해 보고 싶은 일이나 문제는 무엇인가요?</p>'+ta('a1',d,'관심 있는 일')+'</section>';
     if(step===2)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">원하는 변화와 배움</h2>'+lead(nm+'의 강점 '+KS(s.fs)+iga(s.fs[s.fs.length-1])+' '+Fh+'에서 제대로 발휘되면, 이런 모습이 될 거라고 했어요. '+Q(s.change)+(d.a1.trim()?'<br>그리고 더 탐색해 보고 싶은 일로 이것을 골랐지요. '+Q(d.a1):''))+'<p class="q">그 변화에 다가가기 위해, 어떤 목표를 세우고 무엇을 배워 볼까요?</p>'+ta('a2',d,'원하는 목표','내 힘으로 해낼 수 있는 결과를, 기한이나 숫자와 함께 써 보세요.',PH.a2)+ta('a3',d,'목표에 다가가기 위해 배울 것','',PH.a3)+'</section>';
