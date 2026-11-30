@@ -154,7 +154,7 @@ function finished(s,d,editable){
   '<div class="card cb"><h3>원하는 변화와 배움</h3><div class="lbl">원하는 목표</div>'+v('a2')+'<div class="lbl">목표에 다가가기 위해 배울 것</div>'+v('a3')+'</div>'+
   '<div class="card exp ce"><h3>AI와 해볼 실험</h3><div class="lbl">해볼 과업과 기한</div>'+v('e1')+'<div class="lbl">AI가 도울 일</div>'+v('e2')+'<div class="lbl">내가 직접 판단할 일'+(aiS.length?' ('+esc(list(aiS))+')':'')+'</div>'+v('e3')+'<div class="lbl">결과를 함께 나눌 사람'+(ppS.length?' ('+esc(list(ppS))+')':'')+'</div>'+v('e4')+'</div></div>'+
   (editable?'<p class="lbl" style="text-align:center">저장한 내용은 언제든 수정할 수 있어요.</p>':'')+
-  '<div class="copy">© 2026 한은정. All rights reserved.</div></div>';
+  '</div>';
 }
 // ==== end verbatim ====
 
