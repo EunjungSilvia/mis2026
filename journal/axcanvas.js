@@ -228,7 +228,7 @@ function mount(el,opts){
     const last=5;
     if(step>=1&&step<=4)body+=lookBack(s);
     return '<div class="wrap'+(step===5?' wide':'')+'"><div class="axtop"><h1>나의 AX 캔버스</h1><div class="axwho">'+esc(s.name)+' · '+esc(s.no)+'</div></div>'+body+
-    '<div class="axsaved" id="axc-saved" role="status" aria-live="polite"></div><div class="nav"><button class="btn" id="axc-prev" type="button"'+(step===0?' disabled':'')+'>이전</button><button class="btn primary" id="axc-next" type="button"'+(step===last?' disabled':'')+'>'+(step===4?'저장하고 캔버스 보기':'다음')+'</button></div></div>';
+    '<div class="axsaved" id="axc-saved" role="status" aria-live="polite"></div><div class="nav"><button class="btn" id="axc-prev" type="button"'+(step===0?' disabled':'')+'>이전</button>'+(step===last?'':'<button class="btn primary" id="axc-next" type="button">'+(step===4?'저장하고 캔버스 보기':'다음')+'</button>')+'</div></div>';
   }
   function render(){
     root.innerHTML=student();
