@@ -105,7 +105,7 @@ const CSS=`
 .skc .board{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}
 .skc .bh{font-size:14px;font-weight:600;color:var(--gc);padding:0 4px}
 .skc .rh{display:flex;flex-direction:column;justify-content:center;font-size:15px}.skc .rh span{font-size:12px;color:var(--sub);line-height:1.35;margin-top:2px}
-.skc .bc{border:1.5px solid var(--gc);border-radius:12px;padding:10px 12px;background:var(--paper)}
+.skc .bc{border:1.5px solid var(--gc);border-radius:12px;padding:10px 12px;background:var(--paper);word-break:keep-all}
 .skc .bc .v{font-size:19px;font-weight:600;color:var(--gc)}.skc .bc .t{font-size:14px;margin-top:4px;line-height:1.45}.skc .bc .miss{color:var(--err);font-size:14px}
 @media(max-width:480px){.skc .board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.skc .board>div:first-child{display:none}.skc .rh{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:8px;align-items:baseline;margin-top:6px}}
 .skc .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
