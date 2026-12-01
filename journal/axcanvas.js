@@ -153,7 +153,7 @@ function chips(s){
 }
 function startCard(s){
   const sc=score(s,s.focus);
-  return '<section class="start"><div class="card a" style="border-radius:16px;border-bottom:1px solid var(--line)"><div class="lbl">월요일 AX 라이프휠과 수요일 강점 카드를 엮어 읽어 보면</div><h2 style="margin:4px 0 14px;font-size:22px">나의 출발점</h2>'+
+  return '<section class="start"><div class="card a" style="border-radius:16px;border-bottom:1px solid var(--line)"><div class="lbl">AX 라이프휠과 강점 카드를 엮어 읽어 보면</div><h2 style="margin:4px 0 14px;font-size:22px">나의 출발점</h2>'+
   '<div class="wheelrow"><div class="wheel">'+wheel(s)+'<div class="wheelcap"><span style="color:#B4462C;font-weight:700">★ 더 집중하고 싶은 영역</span> <b>'+esc(fmtS(s,s.focus))+'</b><br><span class="lbl">가장 만족하는 영역</span> <b>'+esc(fmtS(s,s.high))+'</b></div>'+chips(s)+'</div>'+
   '<div class="story">'+reading(s).map((p,i)=>'<p'+(i===0?' class="lead"':'')+'>'+p+'</p>').join('')+'</div></div></div></section>';
 }
@@ -218,7 +218,7 @@ function mount(el,opts){
   async function flush(){clearTimeout(timer);timer=null;while(saving)await new Promise(r=>setTimeout(r,100));return save()}
   function student(){
     PH={v:PHV};if(s.focus&&PHA[s.focus])for(const k in PHA[s.focus])PH[k]='예시) '+PHA[s.focus][k];
-    if(!s.scores){return '<div class="wrap"><div class="axtop"><h1>나의 AX 캔버스</h1><div class="axwho">'+esc(s.name)+' · '+esc(s.no)+'</div></div><div class="card empty"><p class="q" style="margin-top:0">아직 AX 라이프휠과 강점 카드 기록이 없어요.</p><p>AX 캔버스는 월요일 AX 라이프휠과 수요일 강점 카드에서 쓴 답을 바탕으로 써요. 먼저 두 활동을 마쳐 주세요.</p></div></div>'}
+    if(!s.scores){return '<div class="wrap"><div class="axtop"><h1>나의 AX 캔버스</h1><div class="axwho">'+esc(s.name)+' · '+esc(s.no)+'</div></div><div class="card empty"><p class="q" style="margin-top:0">아직 AX 라이프휠과 강점 카드 기록이 없어요.</p><p>AX 캔버스는 AX 라이프휠과 강점 카드에서 쓴 답을 바탕으로 써요. 먼저 두 활동을 마쳐 주세요.</p></div></div>'}
     let body='';
     if(step===0)body=startCard(s);
     const nm=esc(s.name)+' 님',Fh='<span class="hk">'+esc(s.focus)+'</span>',Q=t=>'<span class="quote">“'+esc(t)+'”</span>',KS=a=>a.map(x=>'<b>'+esc(x)+'</b>').join(', '),iga=w=>bat(w)?'이':'가',eun=w=>bat(w)?'은':'는';
