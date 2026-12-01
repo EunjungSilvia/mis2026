@@ -150,7 +150,7 @@ function mountWorkbook(el,opts){
       <div id="lw-rAns"></div>
     </div>
     <p class="hint" style="margin-top:16px">AX 라이프휠은 수요일 워크숍 활동의 재료로 다시 씁니다. 고치고 싶은 곳이 있으면 언제든 수정할 수 있어요.</p>
-    <div class="actions" style="margin-top:8px"><button class="lwb main" id="lw-edit">다시 수정하기</button></div>
+    <div class="actions" style="margin-top:8px;justify-content:space-between"><button class="lwb" id="lw-edit">다시 수정하기</button><button class="lwb main" id="lw-next" hidden>다음</button></div>
   </section>
   <div id="lw-form">
   <section class="card intro">
@@ -249,10 +249,12 @@ function mountWorkbook(el,opts){
     <p class="q" style="margin-top:16px">나에게 의미 있는 영역</p><div class="chips">${st.mean.map(n=>`<span class="chip${n===st.top?' f':''}">${n===st.top?'★ ':''}${esc(n)}</span>`).join('')}</div>`;
   }
   // 저장한 학생은 결과 화면부터, '다시 수정하기'를 누르면 입력 화면
-  function route(){const r=!!st.saved&&!editing;$('form').hidden=r;$('result').hidden=!r;if(r)result();else refresh()}
+  // 결과 화면의 '다음': 강점카드가 열려 있을 때만 보인다 (opts.canNext / opts.next, 교수자 12/1)
+  function route(){const r=!!st.saved&&!editing;$('form').hidden=r;$('result').hidden=!r;$('next').hidden=!(r&&opts.canNext&&opts.canNext());if(r)result();else refresh()}
   ['highWhy','lowWhy','topAns'].forEach(k=>$(k).value=st[k]||'');
   $('status').textContent=st.saved?'마지막 저장: '+st.saved:'';
   route();
+  $('next').addEventListener('click',()=>{opts.next&&opts.next()});
   $('edit').addEventListener('click',()=>{editing=true;route();el.scrollIntoView({block:'start'});window.scrollTo({top:0})});
 
   A.forEach((_,i)=>{

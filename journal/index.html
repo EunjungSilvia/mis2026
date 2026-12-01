@@ -127,7 +127,7 @@ table.sheet{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom
 </div>
 <div id="printArea"></div>
 <script src="weeks.js"></script>
-<script src="lifewheel.js?v=20261129n"></script>
+<script src="lifewheel.js?v=20261201a"></script>
 <script src="strengthcard.js?v=20261201f"></script>
 <script src="axcanvas.js?v=20261201f"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -277,6 +277,7 @@ async function renderWorkshop(){
   if(!lw.open){lwDraft=null;go('home');return}
   lwView=window.LIFEWHEEL.mountWorkbook(c,{
     record:lw.record,draft:lwDraft,
+    canNext:()=>scPage().open,next:()=>go('strength'), // 결과 화면 '다음' → 강점카드 (교수자 12/1)
     save:async payload=>{
       const {data,error}=await db.rpc('lifewheel_save',{p_nickname:cred.nick,p_pin:cred.pin,p_data:payload});
       if(error||!data)return {ok:false,code:'error'};
