@@ -7,6 +7,14 @@ const LW=window.LIFEWHEEL;
 
 // ---------- 스타일 (.axc 안에서만 적용. 테스트 페이지의 밝은 화면 색 그대로, 글꼴은 사이트 글꼴) ----------
 const CSS=`
+@media screen{.axc-printcopy{display:none!important}}
+@media print{@page{size:A4;margin:12mm}
+body.axc-print>*:not(.axc-printcopy){display:none!important}
+body.axc-print .axc-printcopy{display:block!important;background:#fff}
+body.axc-print .axc .wrap{max-width:none;margin:0;padding:0}
+body.axc-print .axc .nav,body.axc-print .axc .axsaved,body.axc-print .axc .warn{display:none!important}
+body.axc-print .axc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.axc-print .axc .card,body.axc-print .axc .vision{break-inside:avoid}}
 .axc .draftnote{margin:0 0 12px;padding:10px 14px;background:var(--apricot);border:1px solid var(--apricotline);border-radius:10px;color:var(--apricotink);font-size:15px}
 .axc{--bg:#F3F6F9;--card:#FFFFFF;--ink:#1B2A44;--sub:#4A5A72;--line:#D5DEE8;--soft:#EEF2F7;--navy:#1B2A44;--coral:#E8684A;--coralsoft:#FCE7E1;--apricot:#FFF8F3;--apricotink:#6B4A3C;--apricotline:#E6C3B4;color:var(--ink);font-size:16px;line-height:1.6}
 .axc *{box-sizing:border-box;min-width:0}
@@ -229,7 +237,7 @@ function mount(el,opts){
     const last=5;
     if(step>=1&&step<=4)body+=lookBack(s);
     return '<div class="wrap'+(step===5?' wide':'')+'"><div class="axtop"><h1>'+(step===5?'나의 AX 캔버스 (초안)':'나의 AX 캔버스')+'</h1><div class="axwho">'+esc(s.name)+' · '+esc(s.no)+'</div></div>'+body+
-    '<div class="axsaved" id="axc-saved" role="status" aria-live="polite"></div><div class="nav"><button class="btn" id="axc-prev" type="button"'+(step===0?' disabled':'')+'>이전</button>'+(step===last?'':'<button class="btn primary" id="axc-next" type="button">'+(step===4?'저장하고 캔버스 보기':'다음')+'</button>')+'</div></div>';
+    '<div class="axsaved" id="axc-saved" role="status" aria-live="polite"></div><div class="nav"><button class="btn" id="axc-prev" type="button"'+(step===0?' disabled':'')+'>이전</button>'+(step===last?'<button class="btn primary" id="axc-pdf" type="button">PDF로 저장</button>':'<button class="btn primary" id="axc-next" type="button">'+(step===4?'저장하고 캔버스 보기':'다음')+'</button>')+'</div></div>';
   }
   function render(){
     root.innerHTML=student();
@@ -240,6 +248,12 @@ function mount(el,opts){
     if(p)p.onclick=()=>move(Math.max(0,step-1));
     if(n)n.onclick=async()=>{if(step===4){n.disabled=true;await flush()}move(Math.min(5,step+1))};
     root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>move(+b.dataset.go));
+    // 완성 화면 'PDF로 저장': 캔버스만 인쇄하고, 파일 이름에 '초안'을 넣는다 (교수자 12/2)
+    const pdf=$('#axc-pdf');
+    if(pdf)pdf.onclick=async()=>{pdf.disabled=true;await flush();pdf.disabled=false;
+      const old=document.title;document.title='AX캔버스_초안_'+s.name+'_'+s.no;const cp=document.createElement('div');cp.className='axc axc-printcopy';cp.innerHTML=root.innerHTML;document.body.appendChild(cp);document.body.classList.add('axc-print');
+      const done=()=>{document.title=old;document.body.classList.remove('axc-print');cp.remove();removeEventListener('afterprint',done)};
+      addEventListener('afterprint',done);setTimeout(()=>window.print(),50)};
   }
   render();
   return {isDirty:()=>dirty||saving||!!timer,flush,draft:()=>({d:Object.assign({},d),step,dirty})};
