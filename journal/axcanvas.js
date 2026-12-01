@@ -7,6 +7,7 @@ const LW=window.LIFEWHEEL;
 
 // ---------- 스타일 (.axc 안에서만 적용. 테스트 페이지의 밝은 화면 색 그대로, 글꼴은 사이트 글꼴) ----------
 const CSS=`
+.axc .draftnote{margin:0 0 12px;padding:10px 14px;background:var(--apricot);border:1px solid var(--apricotline);border-radius:10px;color:var(--apricotink);font-size:15px}
 .axc{--bg:#F3F6F9;--card:#FFFFFF;--ink:#1B2A44;--sub:#4A5A72;--line:#D5DEE8;--soft:#EEF2F7;--navy:#1B2A44;--coral:#E8684A;--coralsoft:#FCE7E1;--apricot:#FFF8F3;--apricotink:#6B4A3C;--apricotline:#E6C3B4;color:var(--ink);font-size:16px;line-height:1.6}
 .axc *{box-sizing:border-box;min-width:0}
 .axc button,.axc textarea{font:inherit;color:inherit}
@@ -161,7 +162,7 @@ function finished(s,d,editable){
   const v=(k)=>d[k].trim()?'<div class="val">'+esc(d[k])+'</div>':'<div class="val none">아직 쓰지 않았어요</div>';
   const warn=editable&&miss.length?'<div class="warn">빈칸이 있어요: '+miss.map(k=>'<button type="button" data-go="'+STEP_OF[k]+'">'+FIELDS[k]+'</button>').join(', ')+'</div>':'';
   const aiS=s.fs.filter(x=>AIK.includes(x)),ppS=s.fs.filter(x=>PPK.includes(x));
-  return warn+'<div class="cv"><div class="vision"><h2>나의 AX 비전 <span style="font-size:15px;font-weight:500;color:#AFC0D8">· 자기 선언문</span></h2><div class="vq">AI로 일이 바뀌는 시대에, 나는 어떤 기여를 하는 사람으로 성장하고 싶은가?</div><div class="vt">'+esc(d.v)+'</div></div>'+
+  return warn+(editable?'<p class="draftnote">오늘 쓴 AX 캔버스는 초안이에요. 여기에 MIS 관점을 더해 최종본을 직접 완성해 제출합니다.</p>':'')+'<div class="cv"><div class="vision"><h2>나의 AX 비전 <span style="font-size:15px;font-weight:500;color:#AFC0D8">· 자기 선언문</span></h2><div class="vq">AI로 일이 바뀌는 시대에, 나는 어떤 기여를 하는 사람으로 성장하고 싶은가?</div><div class="vt">'+esc(d.v)+'</div></div>'+
   startCard(s)+
   '<div class="three"><div class="card ca"><h3>관심 있는 일</h3><p class="q" style="font-size:16px"><span class="hl">'+esc(s.focus)+'</span>에서 AI와 함께 더 탐색해 보고 싶은 일이나 문제</p>'+v('a1')+'</div>'+
   '<div class="card cb"><h3>원하는 변화와 배움</h3><div class="lbl">원하는 목표</div>'+v('a2')+'<div class="lbl">목표에 다가가기 위해 배울 것</div>'+v('a3')+'</div>'+
@@ -222,12 +223,12 @@ function mount(el,opts){
     if(step===2)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">원하는 변화와 배움</h2>'+lead((ok(s.change)
       ? nm+'의 강점 '+KS(s.fs)+iga(s.fs[s.fs.length-1])+' '+Fh+'에서 제대로 발휘되면, 이런 모습이 될 거라고 했어요. '+Q(s.change)
       : nm+'은 '+Fh+'에서 활용할 강점으로 '+KS(s.fs)+(bat(s.fs[s.fs.length-1])?'을':'를')+' 골랐어요.')+(d.a1.trim()?'<br>그리고 더 탐색해 보고 싶은 일로 이것을 골랐지요. '+Q(d.a1):''))+'<p class="q">그 변화에 다가가기 위해, 어떤 목표를 세우고 무엇을 배워 볼까요?</p>'+ta('a2',d,'원하는 목표','내 힘으로 해낼 수 있는 결과를, 기한이나 숫자와 함께 써 보세요.',PH.a2)+ta('a3',d,'목표에 다가가기 위해 배울 것','',PH.a3)+'</section>';
-    if(step===3)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">AI와 해볼 실험</h2>'+lead((d.a2.trim()?nm+'이 세운 목표는 이거예요. '+Q(d.a2)+'<br>':'')+(d.a3.trim()?'그러기 위해 이것을 배워 보려고 해요. '+Q(d.a3)+'<br>':'')+'이제 작게 시험해 볼 차례예요. '+KS(s.fs)+' 같은 '+nm+'의 강점이 쓰일 실험을 떠올려 보세요.')+'<p class="q">그 배움을 작은 실험으로 시험해 본다면?</p>'+ta('e1',d,'해볼 과업과 기한','기간을 정해 작게 시작해 보세요.',PH.e1,IDEAS)+ta('e2',d,'AI가 도울 일')+ta('e3',d,'내가 직접 판단할 일','이 실험에서 내 강점은 어디에서 쓰일까요?'+(aiS.length?' ('+esc(list(aiS))+')':''))+ta('e4',d,'결과를 함께 나눌 사람','누구와 어떻게 나눌까요?'+(ppS.length?' ('+esc(list(ppS))+')':''))+'</section>';
+    if(step===3)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">AI와 해볼 실험</h2>'+lead((d.a2.trim()?nm+'이 세운 목표는 이거예요. '+Q(d.a2)+'<br>':'')+(d.a3.trim()?'그러기 위해 이것을 배워 보려고 해요. '+Q(d.a3)+'<br>':'')+'이제 작게 시험해 볼 차례예요. '+KS(s.fs)+' 같은 '+nm+'의 강점이 쓰일 실험을 떠올려 보세요.')+'<p class="q">그 배움을 작은 실험으로 시험해 본다면?</p>'+ta('e1',d,'해볼 과업과 기한','기간을 정해 작게 시작해 보세요.',PH.e1,IDEAS)+ta('e2',d,'AI가 도울 일')+ta('e3',d,'내가 직접 판단할 일','이 실험에서 내 강점은 어디에서 쓰일까요? (AI와 일하는 나에서 고른 강점 어느 것이든)')+ta('e4',d,'결과를 함께 나눌 사람','누구와 어떻게 나눌까요? (함께 배우는 나에서 고른 강점 어느 것이든)')+'</section>';
     if(step===4)body='<section class="card"><h2 style="margin:0 0 10px;font-size:22px">나의 AX 비전</h2>'+lead('<b>'+nm+'은 '+KS(s.fs)+(bat(s.fs[s.fs.length-1])?'을':'를')+' 살려,</b> '+Fh+'에서 '+(d.a1.trim()?Q(d.a1)+'에 관심을 두고, ':'')+(d.e1.trim()?'이런 실험을 해 보기로 했지요. '+Q(d.e1):'작은 실험을 해 보기로 했지요.')+'<br>이 모든 것을 한 문장으로 모아 볼까요?')+'<p class="q">AI로 일이 바뀌는 시대에, 나는 어떤 기여를 하는 사람으로 성장하고 싶은가?</p>'+ta('v',d,'나의 AX 비전')+'</section>';
     if(step===5)body=finished(s,d,true);
     const last=5;
     if(step>=1&&step<=4)body+=lookBack(s);
-    return '<div class="wrap'+(step===5?' wide':'')+'"><div class="axtop"><h1>나의 AX 캔버스</h1><div class="axwho">'+esc(s.name)+' · '+esc(s.no)+'</div></div>'+body+
+    return '<div class="wrap'+(step===5?' wide':'')+'"><div class="axtop"><h1>'+(step===5?'나의 AX 캔버스 (초안)':'나의 AX 캔버스')+'</h1><div class="axwho">'+esc(s.name)+' · '+esc(s.no)+'</div></div>'+body+
     '<div class="axsaved" id="axc-saved" role="status" aria-live="polite"></div><div class="nav"><button class="btn" id="axc-prev" type="button"'+(step===0?' disabled':'')+'>이전</button>'+(step===last?'':'<button class="btn primary" id="axc-next" type="button">'+(step===4?'저장하고 캔버스 보기':'다음')+'</button>')+'</div></div>';
   }
   function render(){
