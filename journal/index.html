@@ -128,7 +128,7 @@ table.sheet{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom
 <div id="printArea"></div>
 <script src="weeks.js"></script>
 <script src="lifewheel.js?v=20261201a"></script>
-<script src="strengthcard.js?v=20261201f"></script>
+<script src="strengthcard.js?v=20261201g"></script>
 <script src="axcanvas.js?v=20261201f"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -306,6 +306,7 @@ async function renderStrength(){
   if(!sc.open){scDraft=null;go('home');return}
   scView=window.STRENGTHCARD.mount(c,{
     lifewheel:sc.lifewheel,record:sc.record,draft:scDraft,
+    canNext:()=>cvPage().open,next:()=>go('canvas'), // 저장 화면 '다음' → AX 캔버스 (교수자 12/1)
     save:async payload=>{
       const {data,error}=await db.rpc('strengthcard_save',{p_nickname:cred.nick,p_pin:cred.pin,p_data:payload});
       if(error||!data)return {ok:false,code:'error'};

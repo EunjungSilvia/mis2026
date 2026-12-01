@@ -231,7 +231,7 @@ function mount(el,opts){
     <textarea id="skc-rf" data-f="rf" style="min-height:110px">${esc(st.rf)}</textarea></div>
     <p>저장한 내용은 언제든 수정할 수 있어요.</p>
     <div class="actions"><button class="main" data-act="save"${busy?' disabled':''}>저장하기</button><span class="status" role="status" aria-live="polite">${esc(ui.status||(st.saved?'마지막 저장: '+st.saved:''))}</span></div>
-    ${pager(4,null)}</section>`}
+    ${pager(4,null).replace(/<\/div>$/,st.saved&&opts.canNext&&opts.canNext()?'<button class="main" data-act="next">다음</button></div>':'</div>')}</section>`}
   function startStep(){return `<section class="card g1"><h2>시작하기 전에</h2>
     <p>강점은 일하고 배울 때 나에게서 저절로 드러나는 생각과 행동의 방식이에요. 쓸 때 나답고 힘이 나며, 활용할수록 더욱 커집니다.</p>
     <p>카드는 두 가지 영역으로 나뉘어 있어요.</p>
@@ -265,6 +265,7 @@ function mount(el,opts){
     if(a==='more'){ui.more=true;render();return}
     if(a==='moreHi'){ui.moreHi=true;render();return}
     if(a==='save'){save();return}
+    if(a==='next'){opts.next&&opts.next();return} // 저장 화면 '다음' → AX 캔버스 (저장한 뒤, 캔버스가 열려 있을 때만, 교수자 12/1)
   });
   root.addEventListener('input',ev=>{const f=ev.target.dataset&&ev.target.dataset.f;if(f==='tg'||f==='rf'){st[f]=ev.target.value;dirty=true}});
   render();
