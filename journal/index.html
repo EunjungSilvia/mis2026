@@ -128,7 +128,7 @@ table.sheet{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom
 <div id="printArea"></div>
 <script src="weeks.js"></script>
 <script src="lifewheel.js?v=20261201a"></script>
-<script src="strengthcard.js?v=20261202a"></script>
+<script src="strengthcard.js?v=20261202b"></script>
 <script src="axcanvas.js?v=20261201f"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -241,6 +241,8 @@ function renderNav(){
   $('nav').querySelectorAll('button:not(:disabled)').forEach(b=>b.onclick=()=>go(b.dataset.p));
 }
 async function go(id){
+  // 저장하지 않은 강점카드 내용이 있으면 넘어가기 전에 묻는다 (교수자 12/2)
+  if(page==='strength'&&id!=='strength'&&scView&&scView.isDirty()&&!confirm('저장하지 않은 강점카드 내용이 있어요. 저장하지 않고 넘어가면 AX 캔버스에는 예전 내용이 나옵니다. 그래도 넘어갈까요?'))return;
   await flush();
   if(page==='workshop'&&lwView)lwDraft=lwView.draft();lwView=null;
   if(page==='strength'&&scView)scDraft=scView.draft();scView=null;

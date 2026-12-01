@@ -231,7 +231,7 @@ function mount(el,opts){
     <p class="hint">새롭게 알게 된 것이나 마음에 남는 것을 자유롭게 써 보세요.</p>
     <textarea id="skc-rf" data-f="rf" style="min-height:110px">${esc(st.rf)}</textarea></div>
     <p>저장한 내용은 언제든 수정할 수 있어요.</p>
-    <div class="actions"><button class="main" data-act="save"${busy?' disabled':''}>저장하기</button><span class="status" role="status" aria-live="polite">${esc(ui.status||(st.saved?'마지막 저장: '+st.saved:''))}</span></div>
+    <div class="actions"><button class="main" data-act="save"${busy?' disabled':''}>저장하기</button><span class="status" role="status" aria-live="polite">${esc(statusText())}</span></div>
     ${pager(4,null).replace(/<\/div>$/,st.saved&&opts.canNext&&opts.canNext()?'<button class="main" data-act="next">다음</button></div>':'</div>')}</section>`}
   function startStep(){return `<section class="card g1"><h2>시작하기 전에</h2>
     <p>강점은 일하고 배울 때 나에게서 저절로 드러나는 생각과 행동의 방식이에요. 쓸 때 나답고 힘이 나며, 활용할수록 더욱 커집니다.</p>
@@ -242,17 +242,20 @@ function mount(el,opts){
   function render(){const s=ui.step;
     stage.innerHTML=s===0?startStep():s===1?pickStep(0):s===2?pickStep(1):s===3?highStep():s===4?focusStep():saveStep();
     const svg=stage.querySelector('#skc-lw');if(s===3&&svg)wheel(svg,WHEEL,FOCUS,HIGH)}
+  // 저장한 뒤 내용을 바꾸면 '마지막 저장' 대신 아직 저장되지 않았다고 알린다 (교수자 12/2)
+  const statusText=()=>ui.status||(st.saved?(dirty?'바꾼 내용이 아직 저장되지 않았어요.':'마지막 저장: '+st.saved):'');
   function go(s){ui.step=s;ui.open='';ui.status='';render();window.scrollTo({top:0,behavior:'smooth'})}
 
   async function save(){
-    ui.tried=true;if(Object.keys(errs()).length||!lw){ui.status='';render();const eb=stage.querySelector('.errbox');if(eb)eb.scrollIntoView({behavior:'smooth',block:'center'});return} // 빈칸 안내가 화면 위에 있어 보이지 않을 수 있으므로 그 자리로 올려 준다
+    ui.tried=true;if(Object.keys(errs()).length||!lw){ui.status='';render();const eb=stage.querySelector('.errbox');if(eb)eb.scrollIntoView({behavior:'smooth',block:'center'});return false} // 빈칸 안내가 화면 위에 있어 보이지 않을 수 있으므로 그 자리로 올려 준다
     busy=true;ui.status='저장 중…';render();
     const payload={g1:st.g1,g2:st.g2,hi:st.hi,br:st.br,ex:st.ex,tg:st.tg.trim(),rf:st.rf.trim()};
     let r=null;try{r=await opts.save(payload)}catch(x){r=null}
     busy=false;
-    if(r&&r.ok){st.saved=fmt(r.updated_at||new Date());dirty=false;ui.status='저장했어요 · '+st.saved;render();opts.onSaved&&opts.onSaved(payload,r)}
+    if(r&&r.ok){st.saved=fmt(r.updated_at||new Date());dirty=false;ui.status='저장했어요 · '+st.saved;render();opts.onSaved&&opts.onSaved(payload,r);return true}
     else if(r&&r.code==='closed'){opts.onClosed&&opts.onClosed()}
     else{ui.status='저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.';render()}
+    return false
   }
 
   root.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,n=b.dataset.n;
@@ -261,12 +264,12 @@ function mount(el,opts){
     if(a==='pick'){const g=G[gOf(n)],arr=st[g.key];
       if(arr.includes(n))st[g.key]=arr.filter(x=>x!==n);
       else if(arr.length<3){arr.push(n);arr.sort((x,y)=>g.cards.findIndex(c=>c[0]===x)-g.cards.findIndex(c=>c[0]===y))}
-      dirty=true;render();return}
-    if(a==='tog'){const k=b.dataset.k;if(st[k].includes(n))st[k]=st[k].filter(x=>x!==n);else if(st[k].length<LIM[k])st[k].push(n);else{st[k].shift();st[k].push(n)}dirty=true;render();return}
+      ui.status='';dirty=true;render();return}
+    if(a==='tog'){const k=b.dataset.k;if(st[k].includes(n))st[k]=st[k].filter(x=>x!==n);else if(st[k].length<LIM[k])st[k].push(n);else{st[k].shift();st[k].push(n)}ui.status='';dirty=true;render();return}
     if(a==='more'){ui.more=true;render();return}
     if(a==='moreHi'){ui.moreHi=true;render();return}
     if(a==='save'){save();return}
-    if(a==='next'){opts.next&&opts.next();return} // 저장 화면 '다음' → AX 캔버스 (저장한 뒤, 캔버스가 열려 있을 때만, 교수자 12/1)
+    if(a==='next'){if(busy)return;if(dirty){save().then(ok=>{if(ok&&opts.next)opts.next()});return}opts.next&&opts.next();return} // 바꾼 내용이 있으면 먼저 저장하고 넘어간다 (교수자 12/2) // 저장 화면 '다음' → AX 캔버스 (저장한 뒤, 캔버스가 열려 있을 때만, 교수자 12/1)
   });
   // 3~5단계 카드에 마우스를 올리면 카드 뜻(1절 데이터 그대로)을 띄운다. 마우스가 있는 화면에서만 (교수자 12/2)
   if(window.matchMedia&&matchMedia('(hover:hover)').matches){let tip=null;
@@ -277,7 +280,7 @@ function mount(el,opts){
       tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
       tip.style.top=(r.top-h-8>=8?r.top-h-8:r.bottom+8)+'px'});
     root.addEventListener('mouseleave',hide);root.addEventListener('click',hide);addEventListener('scroll',hide,{passive:true})}
-  root.addEventListener('input',ev=>{const f=ev.target.dataset&&ev.target.dataset.f;if(f==='tg'||f==='rf'){st[f]=ev.target.value;dirty=true}});
+  root.addEventListener('input',ev=>{const f=ev.target.dataset&&ev.target.dataset.f;if(f==='tg'||f==='rf'){st[f]=ev.target.value;dirty=true;if(!busy){ui.status='';const m=stage.querySelector('.status');if(m)m.textContent=statusText()}}});
   render();
   return {isDirty:()=>dirty,draft:()=>({st:JSON.parse(JSON.stringify(st)),ui:JSON.parse(JSON.stringify(ui)),dirty})};
 }
