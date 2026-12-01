@@ -85,6 +85,7 @@ const CSS=`
 .skc .sc.look{box-shadow:0 0 0 3px var(--gf);border-color:var(--gc)}
 .skc .sc.moretile{border:1.5px dashed var(--gc,var(--ind));background:var(--gf,var(--indf))}.skc .sc.moretile .face{color:var(--gc,var(--ind));font-size:15px;line-height:1.3}
 .skc .sc.rest .face{font-weight:500}
+.skc-tip{position:fixed;z-index:50;max-width:260px;background:#1d1c22;color:#fff;font-size:14px;line-height:1.45;padding:8px 12px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;word-break:keep-all}
 .skc .sc.mk .face::after{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;margin-left:4px;opacity:.7;flex:none}
 .skc .mean{font-size:15px;margin:2px 0 10px}
 .skc .scene{border-left:3px solid var(--gc);padding:2px 0 2px 12px;margin:0 0 12px}
@@ -267,6 +268,15 @@ function mount(el,opts){
     if(a==='save'){save();return}
     if(a==='next'){opts.next&&opts.next();return} // 저장 화면 '다음' → AX 캔버스 (저장한 뒤, 캔버스가 열려 있을 때만, 교수자 12/1)
   });
+  // 3~5단계 카드에 마우스를 올리면 카드 뜻(1절 데이터 그대로)을 띄운다. 마우스가 있는 화면에서만 (교수자 12/2)
+  if(window.matchMedia&&matchMedia('(hover:hover)').matches){let tip=null;
+    const hide=()=>{if(tip){tip.remove();tip=null}};
+    root.addEventListener('mouseover',ev=>{const b=ev.target.closest('[data-act="tog"]');if(!b){hide();return}const c=card(b.dataset.n);if(!c)return;
+      hide();tip=document.createElement('div');tip.className='skc-tip';tip.setAttribute('role','tooltip');tip.textContent=c[1];root.appendChild(tip);
+      const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+      tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+      tip.style.top=(r.top-h-8>=8?r.top-h-8:r.bottom+8)+'px'});
+    root.addEventListener('mouseleave',hide);root.addEventListener('click',hide);addEventListener('scroll',hide,{passive:true})}
   root.addEventListener('input',ev=>{const f=ev.target.dataset&&ev.target.dataset.f;if(f==='tg'||f==='rf'){st[f]=ev.target.value;dirty=true}});
   render();
   return {isDirty:()=>dirty,draft:()=>({st:JSON.parse(JSON.stringify(st)),ui:JSON.parse(JSON.stringify(ui)),dirty})};
