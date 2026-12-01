@@ -244,7 +244,7 @@ function mount(el,opts){
   function go(s){ui.step=s;ui.open='';ui.status='';render();window.scrollTo({top:0,behavior:'smooth'})}
 
   async function save(){
-    ui.tried=true;if(Object.keys(errs()).length||!lw){ui.status='';render();return}
+    ui.tried=true;if(Object.keys(errs()).length||!lw){ui.status='';render();const eb=stage.querySelector('.errbox');if(eb)eb.scrollIntoView({behavior:'smooth',block:'center'});return} // 빈칸 안내가 화면 위에 있어 보이지 않을 수 있으므로 그 자리로 올려 준다
     busy=true;ui.status='저장 중…';render();
     const payload={g1:st.g1,g2:st.g2,hi:st.hi,br:st.br,ex:st.ex,tg:st.tg.trim(),rf:st.rf.trim()};
     let r=null;try{r=await opts.save(payload)}catch(x){r=null}
