@@ -169,12 +169,11 @@ function finished(s,d,editable){
   const miss=Object.keys(FIELDS).filter(k=>!d[k].trim());
   const v=(k)=>d[k].trim()?'<div class="val">'+esc(d[k])+'</div>':'<div class="val none">아직 쓰지 않았어요</div>';
   const warn=editable&&miss.length?'<div class="warn">빈칸이 있어요: '+miss.map(k=>'<button type="button" data-go="'+STEP_OF[k]+'">'+FIELDS[k]+'</button>').join(', ')+'</div>':'';
-  const aiS=s.fs.filter(x=>AIK.includes(x)),ppS=s.fs.filter(x=>PPK.includes(x));
   return warn+(editable?'<p class="draftnote">오늘 쓴 AX 캔버스는 초안이에요. 여기에 MIS 관점을 더해 최종본을 직접 완성해 제출합니다.</p>':'')+'<div class="cv"><div class="vision"><h2>나의 AX 비전 <span style="font-size:15px;font-weight:500;color:#AFC0D8">· 자기 선언문</span></h2><div class="vq">AI로 일이 바뀌는 시대에, 나는 어떤 기여를 하는 사람으로 성장하고 싶은가?</div><div class="vt">'+esc(d.v)+'</div></div>'+
   startCard(s)+
   '<div class="three"><div class="card ca"><h3>관심 있는 일</h3><p class="q" style="font-size:16px"><span class="hl">'+esc(s.focus)+'</span>에서 AI와 함께 더 탐색해 보고 싶은 일이나 문제</p>'+v('a1')+'</div>'+
   '<div class="card cb"><h3>원하는 변화와 배움</h3><div class="lbl">원하는 목표</div>'+v('a2')+'<div class="lbl">목표에 다가가기 위해 배울 것</div>'+v('a3')+'</div>'+
-  '<div class="card exp ce"><h3>AI와 해볼 실험</h3><div class="lbl">해볼 과업과 기한</div>'+v('e1')+'<div class="lbl">AI가 도울 일</div>'+v('e2')+'<div class="lbl">내가 직접 판단할 일'+(aiS.length?' ('+esc(list(aiS))+')':'')+'</div>'+v('e3')+'<div class="lbl">결과를 함께 나눌 사람'+(ppS.length?' ('+esc(list(ppS))+')':'')+'</div>'+v('e4')+'</div></div>'+
+  '<div class="card exp ce"><h3>AI와 해볼 실험</h3><div class="lbl">해볼 과업과 기한</div>'+v('e1')+'<div class="lbl">AI가 도울 일</div>'+v('e2')+'<div class="lbl">내가 직접 판단할 일</div>'+v('e3')+'<div class="lbl">결과를 함께 나눌 사람</div>'+v('e4')+'</div></div>'+
   (editable?'<p class="lbl" style="text-align:center">저장한 내용은 언제든 수정할 수 있어요.</p>':'')+
   '</div>';
 }
@@ -220,7 +219,6 @@ function mount(el,opts){
   function student(){
     PH={v:PHV};if(s.focus&&PHA[s.focus])for(const k in PHA[s.focus])PH[k]='예시) '+PHA[s.focus][k];
     if(!s.scores){return '<div class="wrap"><div class="axtop"><h1>나의 AX 캔버스</h1><div class="axwho">'+esc(s.name)+' · '+esc(s.no)+'</div></div><div class="card empty"><p class="q" style="margin-top:0">아직 AX 라이프휠과 강점 카드 기록이 없어요.</p><p>AX 캔버스는 월요일 AX 라이프휠과 수요일 강점 카드에서 쓴 답을 바탕으로 써요. 먼저 두 활동을 마쳐 주세요.</p></div></div>'}
-    const aiS=s.fs.filter(x=>AIK.includes(x)),ppS=s.fs.filter(x=>PPK.includes(x));
     let body='';
     if(step===0)body=startCard(s);
     const nm=esc(s.name)+' 님',Fh='<span class="hk">'+esc(s.focus)+'</span>',Q=t=>'<span class="quote">“'+esc(t)+'”</span>',KS=a=>a.map(x=>'<b>'+esc(x)+'</b>').join(', '),iga=w=>bat(w)?'이':'가',eun=w=>bat(w)?'은':'는';
