@@ -11,6 +11,8 @@ const codeOf=n=>{const i=NAMES.indexOf(n);return i>=0?CODES[i]:null};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>t?new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 const IND='#4b3fa8',COR='#c8502a';
+// 휠 칸 색: AX 캔버스와 같게 (만족도가 가장 높은 영역 / 더 집중하고 싶은 영역 / 나머지), 0점 점 (교수자 12/2)
+const W_HIGH='#2B4A7A',W_FOCUS='#E8684A',W_REST='#9DB3CF',W_ZERO='#9AA3AE';
 
 // ---------- 스타일 (.lw 안에서만 적용) ----------
 const CSS=`
@@ -104,10 +106,10 @@ const pt=(i,r)=>{const a=(-90+STEP*i)*Math.PI/180;return[CX+r*Math.cos(a),CY+r*M
 function radar(svg,scores,o={}){
   const wedge=(i,r)=>{const[a1,b1]=pt(i-.5,r),[a2,b2]=pt(i+.5,r);return `M${CX},${CY} L${a1},${b1} A${r},${r} 0 0 1 ${a2},${b2} Z`};
   let h='';
-  scores.forEach((v,i)=>{if(typeof v==='number'&&v>0)h+=`<path d="${wedge(i,R*v/10)}" fill="${IND}" opacity=".78"/>`});
+  scores.forEach((v,i)=>{if(typeof v==='number'&&v>0)h+=o.color?`<path d="${wedge(i,R*v/10)}" fill="${o.color(A[i][0])}"/>`:`<path d="${wedge(i,R*v/10)}" fill="${IND}" opacity=".78"/>`});
   [2,4,6,8,10].forEach(k=>{h+=`<circle cx="${CX}" cy="${CY}" r="${R*k/10}" fill="none" stroke="var(--line)" stroke-width="${k===10?1.5:1}"/>`});
   A.forEach((_,i)=>{const[x,y]=pt(i-.5,R);h+=`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="var(--paper)" stroke-width="2.5"/><line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`});
-  scores.forEach((v,i)=>{if(v===0){const[x,y]=pt(i,14);h+=`<circle cx="${x}" cy="${y}" r="5" fill="${COR}"/>`}});
+  scores.forEach((v,i)=>{if(v===0){const[x,y]=pt(i,14);h+=`<circle cx="${x}" cy="${y}" r="5" fill="${W_ZERO}"/>`}});
   (o.mark||[]).forEach(n=>{const i=A.findIndex(a=>a[0]===n);if(i>=0){const[a1,b1]=pt(i-.5,R),[a2,b2]=pt(i+.5,R);h+=`<path d="M${CX},${CY} L${a1},${b1} A${R},${R} 0 0 1 ${a2},${b2} Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`}});
   if(o.overlay){const Q=o.overlay.map((v,i)=>typeof v==='number'?pt(i,R*v/10):null).filter(Boolean);
     if(Q.length>=2)h+=`<polygon points="${Q.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${COR}" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>`}
@@ -145,7 +147,7 @@ function mountWorkbook(el,opts){
     <div class="split">
       <div>
         <div class="fig"><svg id="lw-rWheel" viewBox="-50 0 500 400" role="img" aria-label="나의 AX 라이프휠"></svg></div>
-        <div class="legend"><span><i style="background:var(--cor);border-radius:50%"></i>0점 (빈 칸)</span><span><i style="border:2px solid var(--ink)"></i>가장 높은·낮은 영역</span><span style="color:var(--cor)">★ 더 집중하고 싶은 영역</span></div>
+        <div class="legend"><span><i style="background:${W_ZERO};border-radius:50%"></i>0점 (빈 칸)</span><span><i style="background:${W_HIGH}"></i>만족도가 가장 높은 영역</span><span><i style="background:${W_FOCUS}"></i>더 집중하고 싶은 영역</span></div>
       </div>
       <div id="lw-rAns"></div>
     </div>
@@ -175,7 +177,7 @@ function mountWorkbook(el,opts){
       </div>
       <div class="wheelbox">
         <div class="fig"><svg id="lw-wheel" viewBox="-50 0 500 400" role="img" aria-label="나의 AX 라이프휠"></svg></div>
-        <div class="legend"><span><i style="background:var(--cor);border-radius:50%"></i>0점 (빈 칸)</span><span><i style="border:2px solid var(--ink)"></i>가장 높은·낮은 영역</span></div>
+        <div class="legend"><span><i style="background:${W_ZERO};border-radius:50%"></i>0점 (빈 칸)</span></div>
       </div>
     </div>
   </section>
@@ -234,12 +236,12 @@ function mountWorkbook(el,opts){
       o.textContent=typeof v==='number'?v+'점':'미입력';
       o.className=typeof v==='number'?'':'empty'});
     A.forEach(([n],i)=>{$('p'+i).checked=st.mean.includes(n)});
-    radar($('wheel'),st.scores,{mark:[st.high,st.low]});
+    radar($('wheel'),st.scores);
   }
   const touch=()=>{dirty=true};
   function result(){
     $('rStatus').textContent='저장했어요 · '+st.saved;
-    radar($('rWheel'),st.scores,{mark:[st.high,st.low],star:st.top});
+    radar($('rWheel'),st.scores,{color:n=>n===st.top?W_FOCUS:n===st.high?W_HIGH:W_REST});
     const val=n=>st.scores[NAMES.indexOf(n)];
     const meter=n=>{const v=val(n);if(typeof v!=='number')return '';return `<div class="meter"><div class="tr"><div class="fl" style="width:${v*10}%"></div></div>${v}점</div>`};
     const tile=(cls,lb,n,qlb,q)=>`<div class="tile ${cls}"><div class="lb">${lb}</div><div class="nm">${esc(n)}</div>${meter(n)}<div class="qt"><small>${qlb}</small>${esc(q)}</div></div>`;

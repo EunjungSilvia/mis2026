@@ -101,7 +101,7 @@ const CSS=`
 .skc .meaning b{font-size:18px;color:var(--cor);display:block}
 .skc .fig{position:relative;width:100%;max-width:440px;margin:0 auto;aspect-ratio:460/380}
 .skc .fig svg{position:absolute;inset:0;width:100%;height:100%}
-.skc .legend2{text-align:center;font-size:13px;color:var(--sub);margin:0 0 6px}.skc .legend2 .lb{display:inline-block;width:14px;height:12px;border:2.5px solid var(--ind);border-radius:2px;vertical-align:-1px;margin-right:5px}
+.skc .legend2{text-align:center;font-size:13px;color:var(--sub);margin:0 0 6px}.skc .legend2 .lb{display:inline-block;width:12px;height:12px;background:#2B4A7A;border-radius:3px;vertical-align:-1px;margin-right:5px}.skc .legend2 .lb.lf{background:#E8684A;margin-left:12px}
 .skc .part{border-top:1px solid var(--line);margin-top:20px;padding-top:6px}
 .skc .board{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}
 .skc .bh{font-size:14px;font-weight:600;color:var(--gc);padding:0 4px}
@@ -130,12 +130,11 @@ const pt=(i,r)=>{const a=(-90+STEP*i)*Math.PI/180;return[CX+r*Math.cos(a),CY+r*M
 function wheel(svg,scores,focus,mark){
   const wedge=(i,r)=>{const[a1,b1]=pt(i-.5,r),[a2,b2]=pt(i+.5,r);return `M${CX},${CY} L${a1},${b1} A${r},${r} 0 0 1 ${a2},${b2} Z`};
   let s='';
-  scores.forEach((v,i)=>{if(v>0)s+=`<path d="${wedge(i,RR*v/10)}" fill="var(--ind)" opacity=".75"/>`});
+  scores.forEach((v,i)=>{if(v>0)s+=`<path d="${wedge(i,RR*v/10)}" fill="${AREAS[i][0]===focus?'#E8684A':AREAS[i][0]===mark?'#2B4A7A':'#9DB3CF'}"/>`}); // AX 캔버스와 같은 색 (교수자 12/2)
   [2,4,6,8,10].forEach(k=>{s+=`<circle cx="${CX}" cy="${CY}" r="${RR*k/10}" fill="none" stroke="var(--line)"/>`});
   AREAS.forEach((_,i)=>{const[x,y]=pt(i-.5,RR);s+=`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="var(--line)"/>`});
-  const mi=AREAS.findIndex(a=>a[0]===mark);if(mi>=0)s+=`<path d="${wedge(mi,RR)}" fill="none" stroke="var(--ind)" stroke-width="3" stroke-linejoin="round"/>`;
   AREAS.forEach(([n,sh],i)=>{const[x,y]=pt(i,RR+34),c=Math.cos((-90+STEP*i)*Math.PI/180),an=Math.abs(c)<.2?'middle':c>0?'start':'end',dy=Math.abs(c)<.2?(y<CY?-6:10):0,f=n===focus,v=scores[i];
-    s+=`<text x="${x}" y="${y+dy}" text-anchor="${an}" font-size="16" font-weight="600" fill="${f?'var(--cor)':n===mark?'var(--ind)':'var(--ink)'}">${f?'★ ':''}${sh||n}</text><text x="${x}" y="${y+dy+18}" text-anchor="${an}" font-size="13" fill="var(--sub)">${v==null?'':v+'점'}</text>`});
+    s+=`<text x="${x}" y="${y+dy}" text-anchor="${an}" font-size="16" font-weight="600" fill="var(--ink)">${sh||n}</text><text x="${x}" y="${y+dy+18}" text-anchor="${an}" font-size="13" fill="var(--sub)">${v==null?'':v+'점'}</text>`});
   svg.innerHTML=s}
 
 // ---------- 학생 화면 ----------
@@ -192,7 +191,7 @@ function mount(el,opts){
     const ok=st.g1.length===3&&st.g2.length===3;const others=ALL.filter(n=>!six().includes(n));
     return `<section class="card g1">${errLine(3)}<p class="gname">잘되는 영역에서 내 강점 확인하기</p><p class="hint">월요일에 그린 나의 AX 라이프휠</p>
     <div class="fig"><svg id="skc-lw" viewBox="-30 10 460 380" role="img" aria-label="나의 AX 라이프휠"></svg></div>
-    <p class="legend2"><span class="lb"></span>만족도가 가장 높은 영역 <span style="color:var(--cor);margin-left:12px">★</span> 더 집중하고 싶은 영역</p>
+    <p class="legend2"><span class="lb"></span>만족도가 가장 높은 영역 <span class="lb lf"></span>더 집중하고 싶은 영역</p>
     ${ok?`<p class="qb2">만족도가 가장 높은 <span style="color:var(--ind)">${HIGH}</span>에서, 나는 어떤 강점을 쓰고 있나요?</p>
     <p class="hint">앞에서 고른 내 강점 6장이에요. 다른 강점이 쓰이고 있다면 '+ 다른 강점 보기'에서 골라도 돼요. (1~3장)</p>${ui.moreHi||st.hi.some(n=>others.includes(n))?togDeck('hi',six(),null,null,others):togDeck('hi',six(),null,'moreHi')}`:notReady()}
     ${pager(2,4)}</section>`}
