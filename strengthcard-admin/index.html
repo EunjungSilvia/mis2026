@@ -52,11 +52,10 @@ td button{padding:6px 14px;min-height:36px;border:1px solid var(--green);backgro
   <div class="card">
     <div class="switch">
       <strong>학생 화면 공개</strong>
-      <span class="state off" id="openState">불러오는 중…</span>
-      <button class="btn" id="openBtn" disabled>공개하기</button>
+      <div id="openRows" style="display:grid;gap:6px;flex-basis:100%;order:3"><span class="note">불러오는 중…</span></div>
       <a class="note" href="../journal/?page=strength" target="_blank" rel="noopener">학생 화면 미리 보기 ↗</a>
     </div>
-    <p class="note" style="margin:8px 0 0">비공개일 때 학생 메뉴에는 강점카드가 보이지 않습니다. 공개하면 학생이 새로 고침한 뒤 메뉴에 나타납니다. 미리 보기는 <b>테스트 학생 계정</b>으로 들어가세요. 테스트 학생은 비공개일 때도 강점카드가 열리고, 저장한 기록은 아래 목록·분포에서 기본으로 빠집니다. 테스트 학생 지정·해제는 AX 라이프휠 조회 화면의 '보기'에서 합니다.</p>
+    <p class="note" style="margin:8px 0 0">공개는 분반마다 따로 합니다. 비공개인 분반의 학생 메뉴에는 강점카드가 보이지 않습니다. 공개하면 학생이 새로 고침한 뒤 메뉴에 나타납니다. 미리 보기는 <b>테스트 학생 계정</b>으로 들어가세요. 테스트 학생은 비공개일 때도 강점카드가 열리고, 저장한 기록은 아래 목록·분포에서 기본으로 빠집니다. 테스트 학생 지정·해제는 AX 라이프휠 조회 화면의 '보기'에서 합니다.</p>
   </div>
   <div class="card">
     <div class="row">
@@ -111,20 +110,22 @@ $('refresh').onclick=load;
 
 async function auth(){const{data:{session}}=await db.auth.getSession();$('loginCard').classList.toggle('hidden',!!session);$('app').classList.toggle('hidden',!session);if(session)await load()}
 
+// 분반별 공개 스위치: workshop_settings 행 'strengthcard_open:(분반)' (교수자 12/1)
+const OPEN_KEY='strengthcard_open';
+let opens={};
 function showOpen(){
-  $('openState').textContent=isOpen?'공개 중':'비공개';
-  $('openState').className='state '+(isOpen?'on':'off');
-  $('openBtn').textContent=isOpen?'비공개로 바꾸기':'공개하기';
-  $('openBtn').className='btn'+(isOpen?' secondary':'');
+  const secs=[...new Set(roster.map(s=>s.section_code).filter(Boolean))].sort();
+  $('openRows').innerHTML=secs.map(s=>{const on=!!opens[s];return '<div class="row"><b style="min-width:4.5em">'+esc(s)+'분반</b><span class="state '+(on?'on':'off')+'">'+(on?'공개 중':'비공개')+'</span><button class="btn'+(on?' secondary':'')+'" data-sec="'+esc(s)+'">'+(on?'비공개로 바꾸기':'공개하기')+'</button></div>'}).join('')||'<span class="note">명단에 분반이 없습니다.</span>';
 }
-$('openBtn').onclick=async()=>{
-  const next=!isOpen;
-  if(!confirm(next?'학생 화면을 공개할까요? 학생들이 바로 강점카드를 쓸 수 있게 됩니다.':'학생 화면을 비공개로 바꿀까요? 학생들은 저장도 할 수 없게 됩니다.'))return;
-  $('openBtn').disabled=true;
-  const {error}=await db.from('workshop_settings').upsert({key:'strengthcard_open',value:next,updated_at:new Date().toISOString()});
-  $('openBtn').disabled=false;
+$('openRows').onclick=async e=>{
+  const b=e.target.closest('button[data-sec]');if(!b)return;
+  const sec=b.dataset.sec,next=!opens[sec];
+  if(!confirm(next?sec+'분반에 공개할까요? '+sec+'분반 학생들이 바로 강점카드를 쓸 수 있게 됩니다.':sec+'분반을 비공개로 바꿀까요? '+sec+'분반 학생들은 저장도 할 수 없게 됩니다.'))return;
+  b.disabled=true;
+  const {error}=await db.from('workshop_settings').upsert({key:OPEN_KEY+':'+sec,value:next,updated_at:new Date().toISOString()});
+  b.disabled=false;
   if(error){$('status').textContent='공개 상태를 바꾸지 못했습니다: '+error.message;return}
-  isOpen=next;showOpen();
+  opens[sec]=next;showOpen();
 };
 
 async function load(){
@@ -133,11 +134,11 @@ async function load(){
     db.from('student_roster').select('id,student_number,full_name,section_code').order('section_code').order('full_name'),
     db.from('ax_strengthcard').select('*'),
     db.from('workshop_test_students').select('student_id'),
-    db.from('workshop_settings').select('value').eq('key','strengthcard_open').maybeSingle()
+    db.from('workshop_settings').select('key,value').like('key',OPEN_KEY+':%')
   ]);
   if(r1.error||r2.error||r3.error||r4.error){$('status').textContent='권한이 없거나 불러오지 못했습니다. 관리자 이메일로 로그인했는지, strengthcard_setup.sql을 실행했는지 확인해 주세요.';return}
   roster=r1.data||[];recs=new Map((r2.data||[]).map(x=>[x.student_id,x]));tests=new Set((r3.data||[]).map(x=>x.student_id));
-  isOpen=!!(r4.data&&r4.data.value);showOpen();$('openBtn').disabled=false;
+  opens=Object.fromEntries((r4.data||[]).map(x=>[x.key.slice(OPEN_KEY.length+1),!!x.value]));showOpen();
   const secs=[...new Set(roster.map(s=>s.section_code).filter(Boolean))].sort();
   const cur=$('section').value;$('section').innerHTML='<option value="">전체 분반</option>'+secs.map(s=>'<option'+(s===cur?' selected':'')+'>'+esc(s)+'</option>').join('');
   $('status').textContent='갱신 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
