@@ -47,4 +47,4 @@ async function ensureStudent(){
 }
 document.querySelectorAll('a.week[href]').forEach(card=>card.addEventListener('click',async e=>{e.preventDefault();const href=card.getAttribute('href');if(card.dataset.liveWeek){const nick=await ensureStudent();if(nick)location.href=href;return;}const alreadyVerified=(localStorage.getItem(NICK_KEY)||'').trim()&&localStorage.getItem(PIN_OK_KEY)==='1'&&localStorage.getItem(IDENTITY_OK_KEY)==='1';if(alreadyVerified){location.href=href;return;}const nick=await ensureStudent();if(nick)location.href=href;}));
 document.querySelector('a.live-shortcut[href="../live/"]').addEventListener('click',async e=>{e.preventDefault();const nick=await ensureStudent();if(nick)location.href='../live/';});
-</script></body></html>
+</script><footer style="text-align:center;padding:22px 16px 28px;font-size:.78rem;color:#7a7f7b;font-family:inherit">Copyright © 2026 한은정. All rights reserved.</footer></body></html>
