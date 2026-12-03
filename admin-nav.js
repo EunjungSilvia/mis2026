@@ -15,6 +15,7 @@
     +'.anav a.on{background:#fff;color:#18211d;border-color:#fff}'
     +'.anav .sep{flex:1}'
     +'.anav a.ext{border-style:dashed;font-weight:600;color:#e5b29e;border-color:rgba(229,178,158,.5)}'
+    +'.afoot{text-align:center;padding:22px 16px 28px;font-size:.78rem;color:#7a7f7b}'
     +'@media print{.anav{display:none}}';
   function build(){
     var wrap=document.querySelector('header .wrap');
@@ -27,5 +28,7 @@
     nav.innerHTML=h;
     wrap.insertBefore(nav,wrap.firstChild);
   }
+  function foot(){if(document.querySelector('.afoot'))return;var f=document.createElement('footer');f.className='afoot';f.textContent='Copyright © 2026 한은정. All rights reserved.';document.body.appendChild(f);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',foot);else foot();
 })();
