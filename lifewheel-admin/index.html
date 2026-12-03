@@ -18,6 +18,7 @@ label.note{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor
 .state{display:inline-block;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.9rem}
 .state.on{background:#e3efe7;color:var(--green)}.state.off{background:#f3e5e0;color:#8a3a26}
 .count{font-size:1.05rem;font-weight:800;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.stat{background:var(--soft);border-radius:12px;padding:12px 14px}.stat .n{font-size:1.5rem;font-weight:850}.stat .l{font-size:.78rem;color:var(--muted)}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
 .lw .bars .br{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
 .lw .bars .tr{background:var(--bg);border-radius:6px;height:22px;overflow:hidden}
 .lw .bars .fl{background:var(--ind);height:100%;border-radius:0 6px 6px 0}
@@ -65,7 +66,7 @@ td .sc{color:var(--muted);font-size:.85em;margin-left:4px}
       <span class="note" id="status"></span>
       <button class="btn secondary" id="logout" style="margin-left:auto">로그아웃</button>
     </div>
-    <div class="count" id="count">-</div>
+    <div class="stats"><div class="stat"><div class="n" id="sTotal">-</div><div class="l">학생 수</div></div><div class="stat"><div class="n" id="sDone">-</div><div class="l">작성</div></div><div class="stat"><div class="n" id="sRate">-</div><div class="l">작성률</div></div><div class="stat"><div class="n" id="sLast">-</div><div class="l">마지막 저장</div></div></div>
   </div>
 
   <div class="lw">
@@ -148,7 +149,7 @@ const areaCell=(r,k)=>r?esc(nameOf(r[k+'_area']))+'<span class="sc">'+esc(r[k+'_
 
 function render(){
   const list=people(),done=list.filter(s=>recs.has(s.id)),rs=done.map(s=>recs.get(s.id));
-  $('count').textContent='작성 '+done.length+'명 / 전체 '+list.length+'명';
+  $('sTotal').textContent=list.length;$('sDone').textContent=done.length;$('sRate').textContent=list.length?Math.round(done.length/list.length*100)+'%':'-';{const L=(a=>a.length?a.reduce((x,y)=>x>y?x:y):null)(rs.map(r=>r.updated_at).filter(Boolean));$('sLast').textContent=L?fmt(L):'-';}
   // 반 평균: 점수를 매긴 학생만 ('해당 없음'은 v2.0에서 없앰)
   avg=CODES.map(c=>{const v=rs.map(r=>r.scores?.[c]).filter(x=>typeof x==='number');return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null});
   radar($('avgWheel'),avg,{sub:i=>typeof avg[i]==='number'?'평균 '+avg[i].toFixed(1):''});
